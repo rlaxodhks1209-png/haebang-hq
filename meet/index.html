@@ -25,6 +25,9 @@
 .pick[aria-pressed=true]{background:#3a1f25;border-color:var(--rose);color:#fff}
 .pick[aria-pressed=true]::after{content:"♥";position:absolute;top:6px;right:10px;color:var(--rose);font-size:16px}
 .pick:disabled{opacity:.35}
+.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:18px}
+.quick a{display:block;text-align:center;padding:10px 4px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);text-decoration:none;font-size:13.5px;font-weight:700}
+@media (max-width:360px){.quick{grid-template-columns:1fr 1fr}}
 .grp{grid-column:1/-1;margin:6px 0 -2px;font-size:13px;font-weight:700;color:var(--muted);letter-spacing:.05em}
 .count{color:var(--gold2);font-weight:700}
 .step{color:var(--muted);font-size:13px;text-align:center;letter-spacing:1px}
@@ -241,6 +244,12 @@
   </section>
 
   <main id="app" hidden>
+    <nav class="quick" aria-label="바로가기">
+      <a href="https://docs.google.com/spreadsheets/d/124ks62NCR2tt7nqeXNo3yGr3ZLMw0xXT5SvXesARxY8/edit" target="_blank" rel="noopener">신청 시트</a>
+      <a href="https://drive.google.com/drive/folders/15oRUW5XneV-jCCVm30SdgZD3rwOimJ2s" target="_blank" rel="noopener">사진 폴더</a>
+      <a href="https://mail.google.com/mail/u/0/#search/%5B%ED%95%B4%EB%B0%A9+%EC%86%8C%EA%B0%9C%ED%8C%85%5D" target="_blank" rel="noopener">알림 메일</a>
+      <a href="https://haebang-bar.github.io" target="_blank" rel="noopener">신청 사이트</a>
+    </nav>
     <h2>신청자</h2>
     <div class="card">
       <p class="note" style="margin-top:0" id="apSum">불러오는 중…</p>
