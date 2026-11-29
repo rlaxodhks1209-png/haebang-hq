@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>해방 소개팅 관리</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0f0b09">
+<link rel="icon" href="img/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<style>
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.col h3{margin:0 0 8px;font-size:15px;color:var(--gold2)}
+.col input{margin-bottom:8px;padding:10px 12px}
+.add{background:none;border:1px dashed var(--line);color:var(--muted);border-radius:12px;width:100%;padding:8px;font:inherit;font-size:14px;cursor:pointer}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.row .btn{flex:1;min-width:140px}
+.big{font-family:var(--display);font-size:46px;letter-spacing:10px;color:var(--gold2);line-height:1}
+.who{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.who span{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:15px}
+.who span.ok{border-color:#3e6b4d;color:var(--ok)}
+.who span.ok::before{content:"✓ "}
+.who span.no{color:var(--muted)}
+.pair{display:flex;align-items:center;justify-content:center;gap:10px;background:#2a171b;border:1px solid var(--rose);border-radius:14px;padding:12px;font-size:18px;font-weight:700;margin-top:8px}
+.pair i{color:var(--rose);font-style:normal}
+.note{font-size:13px;color:var(--muted)}
+.ok-msg{background:rgba(127,201,154,.12);border:1px solid rgba(127,201,154,.4);color:var(--ok)}
+.danger{background:transparent;color:var(--err);border:1px solid rgba(255,120,120,.4)}
+.card + .card{margin-top:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <img src="img/logo.png" alt="">
+    <b>소개팅 관리</b>
+    <a href="like.html">호감권 화면</a>
+  </header>
+
+  <!-- 로그인 -->
+  <section id="login" class="card" style="margin-top:20px">
+    <h2 style="margin-top:0">사장님 확인</h2>
+    <div class="field"><label for="pin">비밀번호</label><input id="pin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="12"></div>
+    <div class="msg err" id="le" role="alert" hidden style="margin-top:10px"></div>
+    <button class="btn" id="lb" style="margin-top:12px">들어가기</button>
+  </section>
+
+  <main id="app" hidden>
+    <h2>① 당일 명단</h2>
+    <div class="card">
+      <p class="note" style="margin-top:0">손님이 오면 닉네임을 적고 저장하세요. 저장하는 순간 호감권 화면에 바로 떠요.</p>
+      <div class="cols">
+        <div class="col"><h3>남자</h3><div id="mList"></div><button class="add" data-g="남성">+ 한 칸 더</button></div>
+        <div class="col"><h3>여자</h3><div id="fList"></div><button class="add" data-g="여성">+ 한 칸 더</button></div>
+      </div>
+      <div class="msg" id="sm" role="status" hidden style="margin-top:10px"></div>
+      <button class="btn" id="save" style="margin-top:12px">명단 저장</button>
+    </div>
+
+    <h2>② 호감권 받기</h2>
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <div><small class="note">손님에게 알려 줄 숫자</small><div class="big" id="code">----</div></div>
+        <div style="text-align:right"><small class="note">보낸 사람</small><div class="big" id="sentN" style="letter-spacing:2px">0/0</div></div>
+      </div>
+      <p class="note">손님은 휴대폰으로 <b id="likeUrl"></b> 에 들어가서 숫자를 넣고 고르면 돼요. 가기 전에 아래 표시가 안 된 분만 챙겨 주세요.</p>
+      <div class="who" id="who"></div>
+      <div class="row" style="margin-top:12px"><button class="btn ghost" id="refresh">새로 고침</button></div>
+    </div>
+
+    <h2>③ 매칭 결과</h2>
+    <div class="card">
+      <p class="note" style="margin-top:0">손님이 화면을 볼 수 있으니 확인할 때만 눌러 주세요.</p>
+      <button class="btn" id="showPairs">결과 보기</button>
+      <div id="pairs" hidden></div>
+    </div>
+
+    <h2>다음 회차 준비</h2>
+    <div class="card">
+      <p class="note" style="margin-top:0">호감권 기록과 매칭 결과를 모두 지워요. 되돌릴 수 없어요.</p>
+      <button class="btn danger" id="reset">호감권 기록 지우기</button>
+      <div class="row" id="resetAsk" hidden style="margin-top:10px">
+        <button class="btn danger" id="resetYes">정말 지우기</button>
+        <button class="btn ghost" id="resetNo">취소</button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+const API = 'https://script.google.com/macros/s/AKfycbyrQIcefiDJtGSxtOdX91RhqhoRyj1ZQqHYwEzVj9Y4fP0-rPcM2sXbJoKxSp9nI7Dp/exec';
+const $ = id => document.getElementById(id);
+let pin = '', state = null, timer = null;
+try { pin = sessionStorage.getItem('haebang-admin') || ''; } catch (e) {}
+$('likeUrl').textContent = location.href.replace(/admin\.html.*$/, 'like.html').replace(/^https?:\/\//, '');
+
+async function call(action, extra) {
+  const r = await fetch(API, { method: 'POST', body: JSON.stringify(Object.assign({ type: 'admin', pin, action }, extra || {})) });
+  const j = await r.json();
+  if (!j.ok) throw new Error(j.error || '잠시 후 다시 해 주세요.');
+  return j;
+}
+function addBox(listId, value) {
+  const i = document.createElement('input');
+  i.type = 'text'; i.maxLength = 10; i.value = value || ''; i.placeholder = '닉네임';
+  $(listId).appendChild(i);
+}
+function drawNames(names) {
+  $('mList').textContent = ''; $('fList').textContent = '';
+  const m = names.filter(x => x.g === '남성'), f = names.filter(x => x.g !== '남성');
+  for (let k = 0; k < Math.max(6, m.length); k++) addBox('mList', (m[k] || {}).name);
+  for (let k = 0; k < Math.max(6, f.length); k++) addBox('fList', (f[k] || {}).name);
+}
+function draw(j, keepInputs) {
+  state = j;
+  if (!keepInputs) drawNames(j.names);
+  $('code').textContent = j.code;
+  const sent = new Set(j.sent);
+  $('sentN').textContent = j.names.filter(x => sent.has(x.name)).length + '/' + j.names.length;
+  const who = $('who'); who.textContent = '';
+  j.names.forEach(x => { const s = document.createElement('span'); s.className = sent.has(x.name) ? 'ok' : 'no'; s.textContent = x.name; who.appendChild(s); });
+  if (!$('pairs').hidden) drawPairs();
+}
+function drawPairs() {
+  const box = $('pairs'); box.textContent = '';
+  if (!state.pairs.length) { const p = document.createElement('p'); p.className = 'note'; p.textContent = '아직 서로 고른 분이 없어요.'; box.appendChild(p); return; }
+  state.pairs.forEach(([a, b]) => {
+    const d = document.createElement('div'); d.className = 'pair';
+    const x = document.createElement('span'); x.textContent = a;
+    const h = document.createElement('i'); h.textContent = '♥';
+    const y = document.createElement('span'); y.textContent = b;
+    d.append(x, h, y); box.appendChild(d);
+  });
+}
+function editing() { return document.activeElement && document.activeElement.closest && document.activeElement.closest('#mList,#fList'); }
+async function refresh() {
+  try { draw(await call('status'), true); } catch (e) {}
+}
+async function login() {
+  $('le').hidden = true; $('lb').disabled = true; $('lb').textContent = '확인 중…';
+  try {
+    const j = await call('status');
+    try { sessionStorage.setItem('haebang-admin', pin); } catch (e) {}
+    $('login').hidden = true; $('app').hidden = false;
+    draw(j);
+    clearInterval(timer); timer = setInterval(() => { if (!editing() && !document.hidden) refresh(); }, 15000);
+  } catch (e) {
+    try { sessionStorage.removeItem('haebang-admin'); } catch (x) {}
+    $('le').textContent = e.message; $('le').hidden = false;
+  } finally { $('lb').disabled = false; $('lb').textContent = '들어가기'; }
+}
+$('lb').onclick = () => { pin = $('pin').value.trim(); if (pin) login(); };
+$('pin').addEventListener('keydown', e => { if (e.key === 'Enter') $('lb').click(); });
+document.querySelectorAll('.add').forEach(b => b.onclick = () => addBox(b.dataset.g === '남성' ? 'mList' : 'fList'));
+$('save').onclick = async () => {
+  const read = (id, g) => [...$(id).querySelectorAll('input')].map(i => i.value.trim()).filter(Boolean).map(name => ({ name, g }));
+  const names = read('mList', '남성').concat(read('fList', '여성'));
+  const dup = names.map(x => x.name).find((n, i, a) => a.indexOf(n) !== i);
+  const sm = $('sm');
+  if (dup) { sm.className = 'msg err'; sm.textContent = '"' + dup + '" 닉네임이 두 번 있어요.'; sm.hidden = false; return; }
+  $('save').disabled = true; $('save').textContent = '저장 중…';
+  try {
+    draw(await call('setNames', { names }));
+    sm.className = 'msg ok-msg'; sm.textContent = '저장했어요. 남 ' + names.filter(x => x.g === '남성').length + '명 · 여 ' + names.filter(x => x.g === '여성').length + '명'; sm.hidden = false;
+  } catch (e) { sm.className = 'msg err'; sm.textContent = e.message; sm.hidden = false; }
+  finally { $('save').disabled = false; $('save').textContent = '명단 저장'; }
+};
+$('refresh').onclick = refresh;
+$('showPairs').onclick = async () => {
+  if (!$('pairs').hidden) { $('pairs').hidden = true; $('showPairs').textContent = '결과 보기'; return; }
+  await refresh(); $('pairs').hidden = false; drawPairs(); $('showPairs').textContent = '결과 숨기기';
+};
+$('reset').onclick = () => { $('resetAsk').hidden = false; };
+$('resetNo').onclick = () => { $('resetAsk').hidden = true; };
+$('resetYes').onclick = async () => {
+  $('resetAsk').hidden = true;
+  try { draw(await call('resetLikes'), true); } catch (e) {}
+};
+if (pin) login();
+</script>
+</body>
+</html>
