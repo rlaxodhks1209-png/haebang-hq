@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>해방 비밀 호감권</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0f0b09">
+<link rel="icon" href="img/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<style>
+.stage{min-height:70vh;display:flex;flex-direction:column;justify-content:center;gap:16px;padding-top:10px}
+.mascot{width:110px;height:auto;margin:0 auto;display:block}
+.center{text-align:center}
+.code{font-family:var(--display);font-size:40px;letter-spacing:12px;text-align:center;padding:10px}
+.list{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pick{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 10px;font:inherit;font-size:17px;font-weight:700;color:var(--ink);cursor:pointer;text-align:center}
+.pick small{display:block;font-weight:400;font-size:12px;color:var(--muted)}
+.pick[aria-pressed=true]{background:#3a1f25;border-color:var(--rose);color:#fff}
+.pick[aria-pressed=true]::after{content:"♥";position:absolute;top:6px;right:10px;color:var(--rose);font-size:16px}
+.pick:disabled{opacity:.35}
+.count{color:var(--gold2);font-weight:700}
+.step{color:var(--muted);font-size:13px;text-align:center;letter-spacing:1px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <img src="img/logo.png" alt="">
+    <b>해방 비밀 호감권</b>
+  </header>
+
+  <!-- 1. 코드 -->
+  <section class="stage" id="s1">
+    <img class="mascot" src="img/haebang.png" alt="">
+    <p class="step">1 / 3</p>
+    <h1 class="center">사회자가 알려 준<br><span>숫자 4개</span>를 넣어 주세요</h1>
+    <input class="code" id="code" type="text" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="호감권 코드">
+    <div class="msg err" id="e1" role="alert" hidden></div>
+    <button class="btn" id="b1">다음</button>
+  </section>
+
+  <!-- 2. 나 -->
+  <section class="stage" id="s2" hidden>
+    <p class="step">2 / 3</p>
+    <h1 class="center">내 <span>닉네임</span>을 골라 주세요</h1>
+    <div class="list" id="meList"></div>
+    <div class="msg err" id="e2" role="alert" hidden></div>
+  </section>
+
+  <!-- 3. 고르기 -->
+  <section class="stage" id="s3" hidden>
+    <p class="step">3 / 3</p>
+    <h1 class="center">마음에 드는 분을<br><span>최대 2명</span> 골라 주세요</h1>
+    <p class="sub center"><span id="meName"></span>님 · 고른 사람 <span class="count" id="cnt">0</span>/2<br>상대에게는 서로 고른 경우에만 알려져요</p>
+    <div class="list" id="pickList"></div>
+    <div class="msg err" id="e3" role="alert" hidden></div>
+    <button class="btn" id="b3">호감권 보내기</button>
+    <button class="btn ghost" id="back">닉네임 다시 고르기</button>
+  </section>
+
+  <!-- 4. 끝 -->
+  <section class="stage center" id="s4" hidden>
+    <img class="mascot" src="img/haesun.png" alt="">
+    <h1>호감권을 <span>보냈어요</span></h1>
+    <p class="sub">서로 고른 분이 있으면 사회자가 조용히 알려 드려요.<br>마음이 바뀌면 다시 보내도 돼요. 마지막 것만 남아요.</p>
+    <button class="btn ghost" id="again">다시 고르기</button>
+  </section>
+</div>
+
+<script>
+const API = 'https://script.google.com/macros/s/AKfycbyrQIcefiDJtGSxtOdX91RhqhoRyj1ZQqHYwEzVj9Y4fP0-rPcM2sXbJoKxSp9nI7Dp/exec';
+const $ = id => document.getElementById(id);
+let code = '', names = [], me = null, picks = [];
+const show = n => { ['s1', 's2', 's3', 's4'].forEach(s => $(s).hidden = s !== n); window.scrollTo(0, 0); };
+const err = (id, m) => { $(id).textContent = m; $(id).hidden = !m; };
+const btn = (n, sub) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'pick'; b.textContent = n; if (sub) { const s = document.createElement('small'); s.textContent = sub; b.appendChild(s); } return b; };
+
+$('code').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 4); });
+$('code').addEventListener('keydown', e => { if (e.key === 'Enter') $('b1').click(); });
+$('b1').onclick = async () => {
+  err('e1', '');
+  code = $('code').value;
+  if (code.length !== 4) return err('e1', '숫자 4개를 넣어 주세요.');
+  $('b1').disabled = true; $('b1').textContent = '확인 중…';
+  try {
+    const j = await (await fetch(API + '?action=names&code=' + encodeURIComponent(code))).json();
+    if (!j.ok) throw new Error(j.error);
+    names = j.names || [];
+    if (!names.length) throw new Error('아직 참가자 명단이 없어요. 사회자에게 말씀해 주세요.');
+    drawMe();
+    let saved = null; try { saved = localStorage.getItem('haebang-me'); } catch (e) {}
+    const found = names.find(x => x.name === saved);
+    if (found) { me = found; drawPicks(); show('s3'); } else show('s2');
+  } catch (e) {
+    err('e1', e.message || '연결이 안 됐어요. 다시 눌러 주세요.');
+  } finally { $('b1').disabled = false; $('b1').textContent = '다음'; }
+};
+
+function drawMe() {
+  const box = $('meList'); box.textContent = '';
+  names.forEach(x => {
+    const b = btn(x.name, x.g);
+    b.onclick = () => { me = x; try { localStorage.setItem('haebang-me', x.name); } catch (e) {} picks = []; drawPicks(); show('s3'); };
+    box.appendChild(b);
+  });
+}
+function drawPicks() {
+  $('meName').textContent = me.name;
+  const box = $('pickList'); box.textContent = '';
+  const others = names.filter(x => x.name !== me.name && (!me.g || !x.g || x.g !== me.g));
+  others.forEach(x => {
+    const b = btn(x.name);
+    b.setAttribute('aria-pressed', picks.includes(x.name));
+    b.onclick = () => {
+      if (picks.includes(x.name)) picks = picks.filter(p => p !== x.name);
+      else if (picks.length < 2) picks.push(x.name);
+      drawPicks();
+    };
+    if (!picks.includes(x.name) && picks.length >= 2) b.disabled = true;
+    box.appendChild(b);
+  });
+  $('cnt').textContent = picks.length;
+  $('b3').textContent = picks.length ? '호감권 보내기' : '아무도 안 고르고 보내기';
+}
+$('back').onclick = () => { me = null; try { localStorage.removeItem('haebang-me'); } catch (e) {} show('s2'); };
+$('again').onclick = () => { drawPicks(); show('s3'); };
+$('b3').onclick = async () => {
+  err('e3', '');
+  $('b3').disabled = true; $('b3').textContent = '보내는 중…';
+  try {
+    const r = await fetch(API, { method: 'POST', body: JSON.stringify({ type: 'like', code, me: me.name, picks }) });
+    const j = await r.json();
+    if (!j.ok) throw new Error(j.error);
+    show('s4');
+  } catch (e) {
+    err('e3', e.message || '전송이 안 됐어요. 다시 눌러 주세요.');
+  } finally { $('b3').disabled = false; drawPicks(); }
+};
+</script>
+</body>
+</html>
