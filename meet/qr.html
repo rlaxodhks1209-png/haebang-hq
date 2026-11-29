@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>해방 호감권 QR</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@400;700&display=swap">
+<style>
+:root{--ink:#20160f;--muted:#6d5a47;--rose:#c4495a;--paper:#fffaf2;--line:#e6d7c3}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink);font-family:"Noto Sans KR",system-ui,sans-serif}
+.card{max-width:420px;margin:0 auto;padding:28px 20px 36px;text-align:center}
+h1{font-family:"Do Hyeon","Noto Sans KR",sans-serif;font-weight:400;font-size:40px;margin:0;line-height:1.1}
+h1 span{color:var(--rose)}
+.lead{margin:6px 0 18px;color:var(--muted)}
+#qr{display:inline-block;padding:14px;background:#fff;border:2px solid var(--ink);border-radius:18px}
+#qr img,#qr canvas{display:block;width:240px;height:240px}
+ol{list-style:none;padding:0;margin:20px 0 0;display:grid;gap:8px;text-align:left}
+ol li{display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:center;font-size:17px;border-top:1px solid var(--line);padding-top:8px}
+ol b{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--paper);font-size:15px}
+.code{margin-top:18px;font-size:14px;color:var(--muted)}
+.code strong{font-family:"Do Hyeon",sans-serif;font-weight:400;font-size:26px;letter-spacing:6px;color:var(--ink);margin-left:6px}
+.err{color:var(--rose);font-weight:700}
+.tip{margin-top:22px;font-size:13px;color:var(--muted)}
+@media print{.tip{display:none}.card{padding-top:10mm}}
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>해방 <span>호감권</span></h1>
+  <p class="lead">마음에 드는 분, 폰으로 몰래 골라요</p>
+  <div id="qr" aria-label="호감권 QR 코드"></div>
+  <ol>
+    <li><b>1</b><span>폰 카메라로 QR 찍기</span></li>
+    <li><b>2</b><span>내 닉네임 누르기</span></li>
+    <li><b>3</b><span>마음에 드는 분 누르고 <b style="display:inline;background:none;color:var(--rose);width:auto;height:auto">보내기</b></span></li>
+  </ol>
+  <p class="code">QR이 안 되면 사이트 호감권 탭에서 숫자<strong id="num">----</strong></p>
+  <p class="sub" style="margin:4px 0 0;font-size:13px;color:var(--muted)">서로 고른 경우에만 사회자가 조용히 알려 드려요</p>
+  <p class="tip" id="tip">이 화면을 캡처하거나 인쇄해서 테이블마다 두세요.</p>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+const code = (location.hash.slice(1).match(/\d{4}/) || [])[0];
+if (!code) {
+  document.getElementById('tip').innerHTML = '<span class="err">관리 화면의 “테이블에 놓을 QR 열기”로 들어와 주세요.</span>';
+} else {
+  document.getElementById('num').textContent = code;
+  new QRCode(document.getElementById('qr'), { text: 'https://haebang-bar.github.io/#like-' + code, width: 480, height: 480, correctLevel: QRCode.CorrectLevel.M });
+}
+</script>
+</body>
+</html>

@@ -25,6 +25,7 @@
 .pick[aria-pressed=true]{background:#3a1f25;border-color:var(--rose);color:#fff}
 .pick[aria-pressed=true]::after{content:"♥";position:absolute;top:6px;right:10px;color:var(--rose);font-size:16px}
 .pick:disabled{opacity:.35}
+.grp{grid-column:1/-1;margin:6px 0 -2px;font-size:13px;font-weight:700;color:var(--muted);letter-spacing:.05em}
 .count{color:var(--gold2);font-weight:700}
 .step{color:var(--muted);font-size:13px;text-align:center;letter-spacing:1px}
 
@@ -199,6 +200,7 @@
     <input class="code" id="code" type="text" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="호감권 코드">
     <div class="msg err" id="e1" role="alert" hidden></div>
     <button class="btn" id="b1">다음</button>
+    <p class="sub center" style="font-size:14px">테이블 위 <b>QR</b>을 폰 카메라로 찍으면 이 단계는 건너뛰어요.</p>
   </section>
 
   <!-- 2. 나 -->
@@ -264,7 +266,8 @@
         <div><small class="note">손님에게 알려 줄 숫자</small><div class="big" id="acode">----</div></div>
         <div style="text-align:right"><small class="note">보낸 사람</small><div class="big" id="sentN" style="letter-spacing:2px">0/0</div></div>
       </div>
-      <p class="note">손님은 이 사이트의 <b>호감권</b> 탭에서 숫자를 넣고 고르면 돼요. 가기 전에 아래 표시가 안 된 분만 챙겨 주세요.</p>
+      <a class="btn ghost" id="qrLink" href="qr.html" target="_blank" rel="noopener" style="text-align:center;text-decoration:none;margin-top:4px">테이블에 놓을 QR 열기</a>
+      <p class="note">손님은 QR을 찍거나, 이 사이트의 <b>호감권</b> 탭에서 숫자를 넣고 고르면 돼요. 가기 전에 아래 표시가 안 된 분만 챙겨 주세요.</p>
       <div class="who" id="who"></div>
       <div class="row" style="margin-top:12px"><button class="btn ghost" id="refresh">새로 고침</button></div>
     </div>
@@ -386,10 +389,16 @@ $('b1').onclick = async () => {
 
 function drawMe() {
   const box = $('meList'); box.textContent = '';
-  names.forEach(x => {
-    const b = btn(x.name, x.g);
-    b.onclick = () => { me = x; try { localStorage.setItem('haebang-me', x.name); } catch (e) {} picks = []; drawPicks(); show('s3'); };
-    box.appendChild(b);
+  const groups = [['남성', '남자'], ['여성', '여자'], ['', '']];
+  groups.forEach(([g, label]) => {
+    const list = names.filter(x => g ? x.g === g : (x.g !== '남성' && x.g !== '여성'));
+    if (!list.length) return;
+    if (label) { const h = document.createElement('p'); h.className = 'grp'; h.textContent = label; box.appendChild(h); }
+    list.forEach(x => {
+      const b = btn(x.name);
+      b.onclick = () => { me = x; try { localStorage.setItem('haebang-me', x.name); } catch (e) {} picks = []; drawPicks(); show('s3'); };
+      box.appendChild(b);
+    });
   });
 }
 function drawPicks() {
@@ -453,6 +462,7 @@ function draw(j, keepInputs) {
   state = j;
   if (!keepInputs) drawNames(j.names);
   $('acode').textContent = j.code;
+  $('qrLink').href = 'qr.html#' + encodeURIComponent(j.code);
   const sent = new Set(j.sent);
   $('sentN').textContent = j.names.filter(x => sent.has(x.name)).length + '/' + j.names.length;
   const who = $('who'); who.textContent = '';
@@ -567,10 +577,12 @@ if (pin) login();
 // ───── 탭 ─────
 const TABS = ['apply', 'like', 'admin'];
 function openTab() {
-  const t = TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'apply';
+  const h = location.hash.slice(1), qr = /^like-(\d{4})$/.exec(h);
+  const t = qr ? 'like' : TABS.includes(h) ? h : 'apply';
   TABS.forEach(n => { document.getElementById('tab-' + n).hidden = n !== t; });
   document.querySelectorAll('.tabs a').forEach(a => a.setAttribute('aria-current', a.dataset.tab === t ? 'page' : 'false'));
   window.scrollTo(0, 0);
+  if (qr && $('s1') && !$('s1').hidden) { $('code').value = qr[1]; $('b1').click(); }
 }
 window.addEventListener('hashchange', openTab);
 openTab();
