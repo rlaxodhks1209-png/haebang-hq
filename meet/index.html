@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>해방 로테이션 소개팅 신청</title>
+<title>해방 로테이션 소개팅</title>
 <meta name="description" content="12월 18일(금) 저녁 6시 30분, 부천 신중동 해방 혼술바. 혼자 와서 여섯 명을 만나는 밤.">
 <meta property="og:title" content="해방 로테이션 소개팅 · 12/18(금)">
 <meta property="og:description" content="혼자 와서, 여섯 명을 만나는 밤. 26~34세 · 남 6 여 6 · 칵테일 2잔 포함">
@@ -13,6 +13,45 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@400;500;700&display=swap">
 <link rel="stylesheet" href="style.css">
+<style>
+
+.stage{min-height:70vh;display:flex;flex-direction:column;justify-content:center;gap:16px;padding-top:10px}
+.mascot{width:110px;height:auto;margin:0 auto;display:block}
+.center{text-align:center}
+.code{font-family:var(--display);font-size:40px;letter-spacing:12px;text-align:center;padding:10px}
+.list{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pick{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 10px;font:inherit;font-size:17px;font-weight:700;color:var(--ink);cursor:pointer;text-align:center}
+.pick small{display:block;font-weight:400;font-size:12px;color:var(--muted)}
+.pick[aria-pressed=true]{background:#3a1f25;border-color:var(--rose);color:#fff}
+.pick[aria-pressed=true]::after{content:"♥";position:absolute;top:6px;right:10px;color:var(--rose);font-size:16px}
+.pick:disabled{opacity:.35}
+.count{color:var(--gold2);font-weight:700}
+.step{color:var(--muted);font-size:13px;text-align:center;letter-spacing:1px}
+
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.col h3{margin:0 0 8px;font-size:15px;color:var(--gold2)}
+.col input{margin-bottom:8px;padding:10px 12px}
+.add{background:none;border:1px dashed var(--line);color:var(--muted);border-radius:12px;width:100%;padding:8px;font:inherit;font-size:14px;cursor:pointer}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.row .btn{flex:1;min-width:140px}
+.big{font-family:var(--display);font-size:46px;letter-spacing:10px;color:var(--gold2);line-height:1}
+.who{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.who span{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:15px}
+.who span.ok{border-color:#3e6b4d;color:var(--ok)}
+.who span.ok::before{content:"✓ "}
+.who span.no{color:var(--muted)}
+.pair{display:flex;align-items:center;justify-content:center;gap:10px;background:#2a171b;border:1px solid var(--rose);border-radius:14px;padding:12px;font-size:18px;font-weight:700;margin-top:8px}
+.pair i{color:var(--rose);font-style:normal}
+.note{font-size:13px;color:var(--muted)}
+.ok-msg{background:rgba(127,201,154,.12);border:1px solid rgba(127,201,154,.4);color:var(--ok)}
+.danger{background:transparent;color:var(--err);border:1px solid rgba(255,120,120,.4)}
+#tab-admin .card + .card{margin-top:12px}
+
+.tabs{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:1fr 1fr auto;gap:6px;background:rgba(15,11,9,.94);backdrop-filter:blur(6px);padding:8px 0 10px;margin-bottom:6px}
+.tabs a{display:block;text-align:center;text-decoration:none;color:var(--muted);border:1px solid var(--line);border-radius:12px;padding:10px 8px;font-weight:700;font-size:15px}
+.tabs a.small{font-weight:500;font-size:13px;padding:10px 12px}
+.tabs a[aria-current=page]{background:var(--gold);color:#20160f;border-color:var(--gold)}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -21,7 +60,13 @@
     <b>해방 혼술바</b>
     <a href="https://www.instagram.com/haebang.bar_bucheon/" rel="noopener">@haebang.bar_bucheon</a>
   </header>
+  <nav class="tabs" aria-label="메뉴">
+    <a href="#apply" data-tab="apply">신청하기</a>
+    <a href="#like" data-tab="like">호감권</a>
+    <a href="#admin" data-tab="admin" class="small">관리</a>
+  </nav>
 
+<div id="tab-apply">
   <section class="hero">
     <img src="img/lineup.webp" alt="바 테이블 위에 선 해방 캐릭터들" width="800" height="500">
     <div class="cap">
@@ -122,7 +167,99 @@
   <p class="foot">문의 · 인스타그램 DM <a href="https://www.instagram.com/haebang.bar_bucheon/">@haebang.bar_bucheon</a><br>해방 혼술바 · 부천 신중동</p>
 </div>
 
+<div id="tab-like" hidden>
+  <!-- 1. 코드 -->
+  <section class="stage" id="s1">
+    <img class="mascot" src="img/haebang.png" alt="">
+    <p class="step">1 / 3</p>
+    <h1 class="center">사회자가 알려 준<br><span>숫자 4개</span>를 넣어 주세요</h1>
+    <input class="code" id="code" type="text" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="호감권 코드">
+    <div class="msg err" id="e1" role="alert" hidden></div>
+    <button class="btn" id="b1">다음</button>
+  </section>
+
+  <!-- 2. 나 -->
+  <section class="stage" id="s2" hidden>
+    <p class="step">2 / 3</p>
+    <h1 class="center">내 <span>닉네임</span>을 골라 주세요</h1>
+    <div class="list" id="meList"></div>
+    <div class="msg err" id="e2" role="alert" hidden></div>
+  </section>
+
+  <!-- 3. 고르기 -->
+  <section class="stage" id="s3" hidden>
+    <p class="step">3 / 3</p>
+    <h1 class="center">마음에 드는 분을<br><span>최대 2명</span> 골라 주세요</h1>
+    <p class="sub center"><span id="meName"></span>님 · 고른 사람 <span class="count" id="cnt">0</span>/2<br>상대에게는 서로 고른 경우에만 알려져요</p>
+    <div class="list" id="pickList"></div>
+    <div class="msg err" id="e3" role="alert" hidden></div>
+    <button class="btn" id="b3">호감권 보내기</button>
+    <button class="btn ghost" id="back">닉네임 다시 고르기</button>
+  </section>
+
+  <!-- 4. 끝 -->
+  <section class="stage center" id="s4" hidden>
+    <img class="mascot" src="img/haesun.png" alt="">
+    <h1>호감권을 <span>보냈어요</span></h1>
+    <p class="sub">서로 고른 분이 있으면 사회자가 조용히 알려 드려요.<br>마음이 바뀌면 다시 보내도 돼요. 마지막 것만 남아요.</p>
+    <button class="btn ghost" id="again">다시 고르기</button>
+  </section>
+</div>
+
+<div id="tab-admin" hidden>
+  <!-- 로그인 -->
+  <section id="login" class="card" style="margin-top:20px">
+    <h2 style="margin-top:0">사장님 확인</h2>
+    <div class="field"><label for="pin">비밀번호</label><input id="pin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="12"></div>
+    <div class="msg err" id="le" role="alert" hidden style="margin-top:10px"></div>
+    <button class="btn" id="lb" style="margin-top:12px">들어가기</button>
+  </section>
+
+  <main id="app" hidden>
+    <h2>① 당일 명단</h2>
+    <div class="card">
+      <p class="note" style="margin-top:0">손님이 오면 닉네임을 적고 저장하세요. 저장하는 순간 호감권 화면에 바로 떠요.</p>
+      <div class="cols">
+        <div class="col"><h3>남자</h3><div id="mList"></div><button class="add" data-g="남성">+ 한 칸 더</button></div>
+        <div class="col"><h3>여자</h3><div id="fList"></div><button class="add" data-g="여성">+ 한 칸 더</button></div>
+      </div>
+      <div class="msg" id="sm" role="status" hidden style="margin-top:10px"></div>
+      <button class="btn" id="save" style="margin-top:12px">명단 저장</button>
+    </div>
+
+    <h2>② 호감권 받기</h2>
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <div><small class="note">손님에게 알려 줄 숫자</small><div class="big" id="acode">----</div></div>
+        <div style="text-align:right"><small class="note">보낸 사람</small><div class="big" id="sentN" style="letter-spacing:2px">0/0</div></div>
+      </div>
+      <p class="note">손님은 이 사이트의 <b>호감권</b> 탭에서 숫자를 넣고 고르면 돼요. 가기 전에 아래 표시가 안 된 분만 챙겨 주세요.</p>
+      <div class="who" id="who"></div>
+      <div class="row" style="margin-top:12px"><button class="btn ghost" id="refresh">새로 고침</button></div>
+    </div>
+
+    <h2>③ 매칭 결과</h2>
+    <div class="card">
+      <p class="note" style="margin-top:0">손님이 화면을 볼 수 있으니 확인할 때만 눌러 주세요.</p>
+      <button class="btn" id="showPairs">결과 보기</button>
+      <div id="pairs" hidden></div>
+    </div>
+
+    <h2>다음 회차 준비</h2>
+    <div class="card">
+      <p class="note" style="margin-top:0">호감권 기록과 매칭 결과를 모두 지워요. 되돌릴 수 없어요.</p>
+      <button class="btn danger" id="reset">호감권 기록 지우기</button>
+      <div class="row" id="resetAsk" hidden style="margin-top:10px">
+        <button class="btn danger" id="resetYes">정말 지우기</button>
+        <button class="btn ghost" id="resetNo">취소</button>
+      </div>
+    </div>
+  </main>
+</div>
+</div>
+
 <script>
+
 const API = 'https://script.google.com/macros/s/AKfycbyrQIcefiDJtGSxtOdX91RhqhoRyj1ZQqHYwEzVj9Y4fP0-rPcM2sXbJoKxSp9nI7Dp/exec';
 const $ = id => document.getElementById(id);
 for (let y = 2000; y >= 1992; y--) $('birth').add(new Option(y + '년생', y));
@@ -165,6 +302,179 @@ $('f').addEventListener('submit', async e => {
     $('go').disabled = false; $('go').textContent = '신청하기';
   }
 });
+
+{
+
+let code = '', names = [], me = null, picks = [];
+const show = n => { ['s1', 's2', 's3', 's4'].forEach(s => $(s).hidden = s !== n); window.scrollTo(0, 0); };
+const err = (id, m) => { $(id).textContent = m; $(id).hidden = !m; };
+const btn = (n, sub) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'pick'; b.textContent = n; if (sub) { const s = document.createElement('small'); s.textContent = sub; b.appendChild(s); } return b; };
+
+$('code').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 4); });
+$('code').addEventListener('keydown', e => { if (e.key === 'Enter') $('b1').click(); });
+$('b1').onclick = async () => {
+  err('e1', '');
+  code = $('code').value;
+  if (code.length !== 4) return err('e1', '숫자 4개를 넣어 주세요.');
+  $('b1').disabled = true; $('b1').textContent = '확인 중…';
+  try {
+    const j = await (await fetch(API + '?action=names&code=' + encodeURIComponent(code))).json();
+    if (!j.ok) throw new Error(j.error);
+    names = j.names || [];
+    if (!names.length) throw new Error('아직 참가자 명단이 없어요. 사회자에게 말씀해 주세요.');
+    drawMe();
+    let saved = null; try { saved = localStorage.getItem('haebang-me'); } catch (e) {}
+    const found = names.find(x => x.name === saved);
+    if (found) { me = found; drawPicks(); show('s3'); } else show('s2');
+  } catch (e) {
+    err('e1', e.message || '연결이 안 됐어요. 다시 눌러 주세요.');
+  } finally { $('b1').disabled = false; $('b1').textContent = '다음'; }
+};
+
+function drawMe() {
+  const box = $('meList'); box.textContent = '';
+  names.forEach(x => {
+    const b = btn(x.name, x.g);
+    b.onclick = () => { me = x; try { localStorage.setItem('haebang-me', x.name); } catch (e) {} picks = []; drawPicks(); show('s3'); };
+    box.appendChild(b);
+  });
+}
+function drawPicks() {
+  $('meName').textContent = me.name;
+  const box = $('pickList'); box.textContent = '';
+  const others = names.filter(x => x.name !== me.name && (!me.g || !x.g || x.g !== me.g));
+  others.forEach(x => {
+    const b = btn(x.name);
+    b.setAttribute('aria-pressed', picks.includes(x.name));
+    b.onclick = () => {
+      if (picks.includes(x.name)) picks = picks.filter(p => p !== x.name);
+      else if (picks.length < 2) picks.push(x.name);
+      drawPicks();
+    };
+    if (!picks.includes(x.name) && picks.length >= 2) b.disabled = true;
+    box.appendChild(b);
+  });
+  $('cnt').textContent = picks.length;
+  $('b3').textContent = picks.length ? '호감권 보내기' : '아무도 안 고르고 보내기';
+}
+$('back').onclick = () => { me = null; try { localStorage.removeItem('haebang-me'); } catch (e) {} show('s2'); };
+$('again').onclick = () => { drawPicks(); show('s3'); };
+$('b3').onclick = async () => {
+  err('e3', '');
+  $('b3').disabled = true; $('b3').textContent = '보내는 중…';
+  try {
+    const r = await fetch(API, { method: 'POST', body: JSON.stringify({ type: 'like', code, me: me.name, picks }) });
+    const j = await r.json();
+    if (!j.ok) throw new Error(j.error);
+    show('s4');
+  } catch (e) {
+    err('e3', e.message || '전송이 안 됐어요. 다시 눌러 주세요.');
+  } finally { $('b3').disabled = false; drawPicks(); }
+};
+
+}
+{
+
+let pin = '', state = null, timer = null;
+try { pin = sessionStorage.getItem('haebang-admin') || ''; } catch (e) {}
+
+
+async function call(action, extra) {
+  const r = await fetch(API, { method: 'POST', body: JSON.stringify(Object.assign({ type: 'admin', pin, action }, extra || {})) });
+  const j = await r.json();
+  if (!j.ok) throw new Error(j.error || '잠시 후 다시 해 주세요.');
+  return j;
+}
+function addBox(listId, value) {
+  const i = document.createElement('input');
+  i.type = 'text'; i.maxLength = 10; i.value = value || ''; i.placeholder = '닉네임';
+  $(listId).appendChild(i);
+}
+function drawNames(names) {
+  $('mList').textContent = ''; $('fList').textContent = '';
+  const m = names.filter(x => x.g === '남성'), f = names.filter(x => x.g !== '남성');
+  for (let k = 0; k < Math.max(6, m.length); k++) addBox('mList', (m[k] || {}).name);
+  for (let k = 0; k < Math.max(6, f.length); k++) addBox('fList', (f[k] || {}).name);
+}
+function draw(j, keepInputs) {
+  state = j;
+  if (!keepInputs) drawNames(j.names);
+  $('acode').textContent = j.code;
+  const sent = new Set(j.sent);
+  $('sentN').textContent = j.names.filter(x => sent.has(x.name)).length + '/' + j.names.length;
+  const who = $('who'); who.textContent = '';
+  j.names.forEach(x => { const s = document.createElement('span'); s.className = sent.has(x.name) ? 'ok' : 'no'; s.textContent = x.name; who.appendChild(s); });
+  if (!$('pairs').hidden) drawPairs();
+}
+function drawPairs() {
+  const box = $('pairs'); box.textContent = '';
+  if (!state.pairs.length) { const p = document.createElement('p'); p.className = 'note'; p.textContent = '아직 서로 고른 분이 없어요.'; box.appendChild(p); return; }
+  state.pairs.forEach(([a, b]) => {
+    const d = document.createElement('div'); d.className = 'pair';
+    const x = document.createElement('span'); x.textContent = a;
+    const h = document.createElement('i'); h.textContent = '♥';
+    const y = document.createElement('span'); y.textContent = b;
+    d.append(x, h, y); box.appendChild(d);
+  });
+}
+function editing() { return document.activeElement && document.activeElement.closest && document.activeElement.closest('#mList,#fList'); }
+async function refresh() {
+  try { draw(await call('status'), true); } catch (e) {}
+}
+async function login() {
+  $('le').hidden = true; $('lb').disabled = true; $('lb').textContent = '확인 중…';
+  try {
+    const j = await call('status');
+    try { sessionStorage.setItem('haebang-admin', pin); } catch (e) {}
+    $('login').hidden = true; $('app').hidden = false;
+    draw(j);
+    clearInterval(timer); timer = setInterval(() => { if (!editing() && !document.hidden) refresh(); }, 15000);
+  } catch (e) {
+    try { sessionStorage.removeItem('haebang-admin'); } catch (x) {}
+    $('le').textContent = e.message; $('le').hidden = false;
+  } finally { $('lb').disabled = false; $('lb').textContent = '들어가기'; }
+}
+$('lb').onclick = () => { pin = $('pin').value.trim(); if (pin) login(); };
+$('pin').addEventListener('keydown', e => { if (e.key === 'Enter') $('lb').click(); });
+document.querySelectorAll('.add').forEach(b => b.onclick = () => addBox(b.dataset.g === '남성' ? 'mList' : 'fList'));
+$('save').onclick = async () => {
+  const read = (id, g) => [...$(id).querySelectorAll('input')].map(i => i.value.trim()).filter(Boolean).map(name => ({ name, g }));
+  const names = read('mList', '남성').concat(read('fList', '여성'));
+  const dup = names.map(x => x.name).find((n, i, a) => a.indexOf(n) !== i);
+  const sm = $('sm');
+  if (dup) { sm.className = 'msg err'; sm.textContent = '"' + dup + '" 닉네임이 두 번 있어요.'; sm.hidden = false; return; }
+  $('save').disabled = true; $('save').textContent = '저장 중…';
+  try {
+    draw(await call('setNames', { names }));
+    sm.className = 'msg ok-msg'; sm.textContent = '저장했어요. 남 ' + names.filter(x => x.g === '남성').length + '명 · 여 ' + names.filter(x => x.g === '여성').length + '명'; sm.hidden = false;
+  } catch (e) { sm.className = 'msg err'; sm.textContent = e.message; sm.hidden = false; }
+  finally { $('save').disabled = false; $('save').textContent = '명단 저장'; }
+};
+$('refresh').onclick = refresh;
+$('showPairs').onclick = async () => {
+  if (!$('pairs').hidden) { $('pairs').hidden = true; $('showPairs').textContent = '결과 보기'; return; }
+  await refresh(); $('pairs').hidden = false; drawPairs(); $('showPairs').textContent = '결과 숨기기';
+};
+$('reset').onclick = () => { $('resetAsk').hidden = false; };
+$('resetNo').onclick = () => { $('resetAsk').hidden = true; };
+$('resetYes').onclick = async () => {
+  $('resetAsk').hidden = true;
+  try { draw(await call('resetLikes'), true); } catch (e) {}
+};
+if (pin) login();
+
+}
+
+// ───── 탭 ─────
+const TABS = ['apply', 'like', 'admin'];
+function openTab() {
+  const t = TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'apply';
+  TABS.forEach(n => { document.getElementById('tab-' + n).hidden = n !== t; });
+  document.querySelectorAll('.tabs a').forEach(a => a.setAttribute('aria-current', a.dataset.tab === t ? 'page' : 'false'));
+  window.scrollTo(0, 0);
+}
+window.addEventListener('hashchange', openTab);
+openTab();
 </script>
 </body>
 </html>
