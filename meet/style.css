@@ -1,7 +1,7 @@
 :root{
   --bg:#0f0b09; --panel:#1a1411; --panel2:#221a15; --line:#3a2c22;
   --ink:#f5ead9; --muted:#b9a58f; --gold:#d9b46a; --gold2:#f0d391; --rose:#e07a86;
-  --ok:#7fc99a; --err:#ff8f8f;
+  --ok:#7fc99a; --key:#ff8a7a; --err:#ff8f8f;
   --display:"Do Hyeon","Noto Sans KR",system-ui,sans-serif;
   --body:"Noto Sans KR",system-ui,-apple-system,sans-serif;
   color-scheme:dark;
@@ -73,3 +73,6 @@ details p{margin:8px 0 0;color:var(--muted);font-size:14.5px}
 [hidden]{display:none!important}
 @media (max-width:380px){h1{font-size:29px}.grid{grid-template-columns:1fr}.steps li{grid-template-columns:54px 1fr}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+.key{font-style:normal;font-weight:800;color:var(--key)}
+.rules .key{color:var(--key)}
