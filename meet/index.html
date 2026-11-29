@@ -40,6 +40,16 @@
 .who span.ok{border-color:#3e6b4d;color:var(--ok)}
 .who span.ok::before{content:"✓ "}
 .who span.no{color:var(--muted)}
+.ap{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:10px}
+.ap.ok{border-color:#3e6b4d}.ap.off{opacity:.55}
+.ap .t{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}
+.ap .t b{font-size:17px}.ap .t small{color:var(--muted);font-size:12px}
+.ap .d{color:var(--muted);font-size:13.5px;margin:4px 0 8px;word-break:break-all}
+.ap .d a{color:var(--gold2)}
+.ap .c{display:flex;gap:8px;align-items:center}
+.ap select{flex:1;padding:8px 10px;font-size:15px}
+.ap label.paid{display:flex;gap:6px;align-items:center;font-size:14px;white-space:nowrap;cursor:pointer}
+.ap label.paid input{width:20px;height:20px;accent-color:var(--gold)}
 .pair{display:flex;align-items:center;justify-content:center;gap:10px;background:#2a171b;border:1px solid var(--rose);border-radius:14px;padding:12px;font-size:18px;font-weight:700;margin-top:8px}
 .pair i{color:var(--rose);font-style:normal}
 .note{font-size:13px;color:var(--muted)}
@@ -217,6 +227,14 @@
   </section>
 
   <main id="app" hidden>
+    <h2>신청자</h2>
+    <div class="card">
+      <p class="note" style="margin-top:0" id="apSum">불러오는 중…</p>
+      <div id="apList"></div>
+      <button class="btn ghost" id="apFill" style="margin-top:12px">확정된 분 닉네임을 당일 명단에 넣기</button>
+      <p class="note" style="margin-bottom:0">상태와 입금은 여기서 바꾸면 구글 시트에도 그대로 바뀌어요.</p>
+    </div>
+
     <h2>① 당일 명단</h2>
     <div class="card">
       <p class="note" style="margin-top:0">손님이 오면 닉네임을 적고 저장하세요. 저장하는 순간 호감권 화면에 바로 떠요.</p>
@@ -406,7 +424,53 @@ function draw(j, keepInputs) {
   const who = $('who'); who.textContent = '';
   j.names.forEach(x => { const s = document.createElement('span'); s.className = sent.has(x.name) ? 'ok' : 'no'; s.textContent = x.name; who.appendChild(s); });
   if (!$('pairs').hidden) drawPairs();
+  drawApplicants(j.applicants || []);
 }
+const STATUS = ['입금 대기', '확정', '대기', '기한 지남', '취소', '결석'];
+function drawApplicants(list) {
+  const box = $('apList'); box.textContent = '';
+  const live = list.filter(a => !['취소', '기한 지남'].includes(a.status));
+  const cnt = g => live.filter(a => a.g === g).length;
+  const ok = list.filter(a => a.status === '확정');
+  $('apSum').textContent = list.length ? ('신청 ' + list.length + '명 (남 ' + cnt('남성') + ' · 여 ' + cnt('여성') + ', 취소 제외) · 확정 ' + ok.length + '명 · 입금 ' + list.filter(a => a.paid).length + '명') : '아직 사이트로 들어온 신청이 없어요.';
+  list.slice().reverse().forEach(a => {
+    const d = document.createElement('div');
+    d.className = 'ap' + (a.status === '확정' ? ' ok' : '') + (['취소', '기한 지남', '결석'].includes(a.status) ? ' off' : '');
+    const t = document.createElement('div'); t.className = 't';
+    const nm = document.createElement('b'); nm.textContent = a.name + (a.nick ? ' · ' + a.nick : '');
+    const at = document.createElement('small'); at.textContent = a.at;
+    t.append(nm, at);
+    const info = document.createElement('div'); info.className = 'd';
+    const tel = document.createElement('a'); tel.href = 'tel:' + a.phone.replace(/\D/g, ''); tel.textContent = a.phone;
+    info.append(a.g + ' · ' + (a.age ? a.age + '세 (' + a.birth + '년생)' : a.birth + '년생') + ' · ' + (a.job || '') + ' · 📞 ', tel);
+    if (a.insta) {
+      info.append(document.createElement('br'));
+      const m = a.insta.match(/https:\/\/\S+/);
+      if (m) { const l = document.createElement('a'); l.href = m[0]; l.target = '_blank'; l.rel = 'noopener'; l.textContent = '본인 사진 보기'; const rest = a.insta.replace(/\s*\/?\s*사진:\s*https:\/\/\S+/, '').trim(); if (rest) info.append('인스타 ' + rest + ' · '); info.append(l); }
+      else { const l = document.createElement('a'); const id = a.insta.replace(/^@/, ''); l.href = 'https://www.instagram.com/' + encodeURIComponent(id) + '/'; l.target = '_blank'; l.rel = 'noopener'; l.textContent = '인스타 @' + id; info.append(l); }
+    }
+    if (a.memo) { const mm = document.createElement('div'); mm.textContent = '메모: ' + a.memo; info.append(mm); }
+    const c = document.createElement('div'); c.className = 'c';
+    const sel = document.createElement('select'); sel.setAttribute('aria-label', a.name + ' 상태');
+    STATUS.forEach(s => sel.add(new Option(s, s, false, s === a.status)));
+    if (!STATUS.includes(a.status)) sel.add(new Option(a.status || '상태 없음', a.status, true, true));
+    sel.onchange = async () => { sel.disabled = true; try { draw(await call('setApplicant', { row: a.row, status: sel.value }), true); } catch (e) { sel.value = a.status; } finally { sel.disabled = false; } };
+    const pl = document.createElement('label'); pl.className = 'paid';
+    const pc = document.createElement('input'); pc.type = 'checkbox'; pc.checked = !!a.paid;
+    pc.onchange = async () => { pc.disabled = true; try { draw(await call('setApplicant', { row: a.row, paid: pc.checked }), true); } catch (e) { pc.checked = !pc.checked; } finally { pc.disabled = false; } };
+    pl.append(pc, '입금');
+    c.append(sel, pl);
+    d.append(t, info, c); box.appendChild(d);
+  });
+}
+$('apFill').onclick = () => {
+  const ok = (state && state.applicants || []).filter(a => a.status === '확정' && a.nick);
+  const sm = $('sm');
+  if (!ok.length) { sm.className = 'msg err'; sm.textContent = '아직 확정된 분이 없어요. 신청자 상태를 "확정"으로 바꿔 주세요.'; sm.hidden = false; $('sm').scrollIntoView({ block: 'center' }); return; }
+  drawNames(ok.map(a => ({ name: a.nick, g: a.g })));
+  sm.className = 'msg ok-msg'; sm.textContent = '확정된 ' + ok.length + '명을 넣었어요. 확인하고 "명단 저장"을 눌러 주세요.'; sm.hidden = false;
+  $('save').scrollIntoView({ block: 'center', behavior: 'smooth' });
+};
 function drawPairs() {
   const box = $('pairs'); box.textContent = '';
   if (!state.pairs.length) { const p = document.createElement('p'); p.className = 'note'; p.textContent = '아직 서로 고른 분이 없어요.'; box.appendChild(p); return; }
@@ -418,7 +482,7 @@ function drawPairs() {
     d.append(x, h, y); box.appendChild(d);
   });
 }
-function editing() { return document.activeElement && document.activeElement.closest && document.activeElement.closest('#mList,#fList'); }
+function editing() { return document.activeElement && document.activeElement.closest && document.activeElement.closest('#mList,#fList,#apList'); }
 async function refresh() {
   try { draw(await call('status'), true); } catch (e) {}
 }
