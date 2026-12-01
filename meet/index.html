@@ -90,6 +90,11 @@
 .sdots i.new{animation:pop .5s both}
 @keyframes pop{0%{transform:scale(.3)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
 .sl{font-weight:700;font-size:14px;color:var(--gold2);white-space:nowrap}.sl.hot{color:var(--key)}
+.apc{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.apc div{background:rgba(0,0,0,.22);border:1px solid #5a2f38;border-radius:14px;padding:10px 12px;text-align:center}
+.apc small{display:block;color:var(--muted);font-size:13px;font-weight:700}
+.apc b{font-family:var(--display);font-weight:400;font-size:44px;color:var(--gold2);line-height:1.1;margin-right:4px}
+.apc span{font-size:15px;font-weight:700}
 .seat-note{margin:8px 0 0;font-size:12px;color:var(--muted)}
 .sd{width:11px;height:11px;border-width:2px;vertical-align:-1px;margin:0 4px 0 6px}.seat-note .sd:first-child{margin-left:0}
 .incl{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -154,15 +159,14 @@
       <div class="hero2-top"><span class="chip">12월 18일 (금) 저녁 6:30</span><span class="dday" id="dday"></span></div>
       <h1>혼자 와서,<br><span>여섯 명</span>을 만나는 밤</h1>
       <p class="sub">해방 로테이션 소개팅 · 26~34세 · 부천 신중동</p>
-      <a class="btn" href="#apply" id="heroGo">접수 현황 보고 신청하기</a>
+      <a class="btn" href="#apply" id="heroGo">지원 현황 보고 신청하기</a>
     </div>
   </section>
 
   <section class="seatbox" aria-live="polite">
-    <div class="seat-h"><b>지금 접수 현황</b><small id="seatAt">확인하는 중…</small></div>
-    <div class="seat-row"><span class="sg">남</span><div class="sdots" id="seatM"></div><span class="sl" id="leftM"></span></div>
-    <div class="seat-row"><span class="sg">여</span><div class="sdots" id="seatF"></div><span class="sl" id="leftF"></span></div>
-    <p class="seat-note"><i class="sd on"></i>접수 <i class="sd"></i>남은 자리 · 신청서를 확인한 순서대로 순차 마감해요</p>
+    <div class="seat-h"><b>현재 지원 현황</b><small id="seatAt">확인하는 중…</small></div>
+    <div class="apc"><div><small>남</small><b id="cntM">–</b><span>명 지원</span></div><div><small>여</small><b id="cntF">–</b><span>명 지원</span></div></div>
+    <p class="seat-note">지원해 주신 분 중에서 <b style="color:var(--gold2)">남 6명 · 여 6명</b>을 모셔요. 선착순이 아니라 신청서를 보고 연락드려요.</p>
   </section>
 
   <h2>한눈에 보기</h2>
@@ -376,7 +380,7 @@
     <div class="card" id="headcount"></div>
     <div class="card" id="exBox">
       <b>따로 받은 인원 더하기</b>
-      <p class="note" style="margin:4px 0 10px">인스타 DM이나 전화로 받은 분이 있으면 여기에 넣어 주세요. 손님 화면의 "남은 자리"에 같이 반영돼요.</p>
+      <p class="note" style="margin:4px 0 10px">인스타 DM이나 전화로 받은 분이 있으면 여기에 넣어 주세요. 손님 화면의 "지원 현황" 숫자에 같이 더해져요.</p>
       <div class="two"><div class="field"><label for="exM">남자 (명)</label><input id="exM" type="number" inputmode="numeric" min="0" max="6" value="0"></div>
       <div class="field"><label for="exF">여자 (명)</label><input id="exF" type="number" inputmode="numeric" min="0" max="6" value="0"></div></div>
       <button class="btn ghost" id="exSave" style="margin-top:10px">저장</button>
@@ -469,21 +473,11 @@ const API_COUNT = () => fetch(API + '?action=count').then(r => r.json());
 let seatCnt = null;
 function drawSeats(c) {
   seatCnt = c;
-  [['M', c.m], ['F', c.f]].forEach(([k, n]) => {
-    const box = $('seat' + k); box.textContent = '';
-    for (let i = 0; i < c.cap; i++) { const d = document.createElement('i'); if (i < n) { d.className = 'on new'; d.style.animationDelay = (i * 90) + 'ms'; } box.appendChild(d); }
-    const left = c.cap - n, el = $('left' + k);
-    el.textContent = left > 0 ? n + '명 접수' : '마감'; el.className = 'sl' + (left <= 2 ? ' hot' : '');
-  });
+  $('cntM').textContent = c.m; $('cntF').textContent = c.f;
   const t = new Date(); $('seatAt').textContent = t.getHours() + ':' + String(t.getMinutes()).padStart(2, '0') + ' 기준';
-  $('stickyTxt').textContent = '남 ' + (c.m >= c.cap ? '마감' : c.m + '명') + ' · 여 ' + (c.f >= c.cap ? '마감' : c.f + '명') + ' 접수';
-  fullHint();
+  $('stickyTxt').textContent = '현재 남 ' + c.m + '명 · 여 ' + c.f + '명 지원';
 }
-function fullHint() {
-  const g = radio('gender'), h = $('fullHint');
-  const full = seatCnt && ((g === '남성' && seatCnt.m >= seatCnt.cap) || (g === '여성' && seatCnt.f >= seatCnt.cap));
-  h.hidden = !full; if (full) h.textContent = '지금 ' + g + ' 자리는 다 찼어요. 신청하시면 대기로 접수되고, 자리가 나면 문자로 연락드려요.';
-}
+function fullHint() {}
 function loadSeats() { API_COUNT().then(j => { if (j && j.ok) drawSeats(j); else throw 0; }).catch(() => { $('seatAt').textContent = '자리 수를 못 불러왔어요'; }); }
 document.querySelectorAll('input[name="gender"]').forEach(r => r.addEventListener('change', () => fullHint()));
 { const d = Math.ceil((new Date('2026-12-18T00:00:00+09:00') - Date.now()) / 864e5); $('dday').textContent = d > 0 ? 'D-' + d : d === 0 ? '오늘이에요' : '지난 회차'; }
