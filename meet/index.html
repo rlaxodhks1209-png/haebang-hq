@@ -154,15 +154,15 @@
       <div class="hero2-top"><span class="chip">12월 18일 (금) 저녁 6:30</span><span class="dday" id="dday"></span></div>
       <h1>혼자 와서,<br><span>여섯 명</span>을 만나는 밤</h1>
       <p class="sub">해방 로테이션 소개팅 · 26~34세 · 부천 신중동</p>
-      <a class="btn" href="#apply" id="heroGo">남은 자리 보고 신청하기</a>
+      <a class="btn" href="#apply" id="heroGo">접수 현황 보고 신청하기</a>
     </div>
   </section>
 
   <section class="seatbox" aria-live="polite">
-    <div class="seat-h"><b>지금 남은 자리</b><small id="seatAt">확인하는 중…</small></div>
+    <div class="seat-h"><b>지금 접수 현황</b><small id="seatAt">확인하는 중…</small></div>
     <div class="seat-row"><span class="sg">남</span><div class="sdots" id="seatM"></div><span class="sl" id="leftM"></span></div>
     <div class="seat-row"><span class="sg">여</span><div class="sdots" id="seatF"></div><span class="sl" id="leftF"></span></div>
-    <p class="seat-note"><i class="sd on"></i>신청한 자리 <i class="sd"></i>남은 자리 · 선착순이 아니라 신청서를 보고 연락드려요</p>
+    <p class="seat-note"><i class="sd on"></i>접수 <i class="sd"></i>남은 자리 · 신청서를 확인한 순서대로 순차 마감해요</p>
   </section>
 
   <h2>한눈에 보기</h2>
@@ -473,10 +473,10 @@ function drawSeats(c) {
     const box = $('seat' + k); box.textContent = '';
     for (let i = 0; i < c.cap; i++) { const d = document.createElement('i'); if (i < n) { d.className = 'on new'; d.style.animationDelay = (i * 90) + 'ms'; } box.appendChild(d); }
     const left = c.cap - n, el = $('left' + k);
-    el.textContent = left > 0 ? left + '자리 남음' : '마감 · 대기 접수'; el.className = 'sl' + (left <= 2 ? ' hot' : '');
+    el.textContent = left > 0 ? n + '명 접수' : '마감'; el.className = 'sl' + (left <= 2 ? ' hot' : '');
   });
   const t = new Date(); $('seatAt').textContent = t.getHours() + ':' + String(t.getMinutes()).padStart(2, '0') + ' 기준';
-  $('stickyTxt').textContent = '남 ' + Math.max(0, c.cap - c.m) + '자리 · 여 ' + Math.max(0, c.cap - c.f) + '자리 남음';
+  $('stickyTxt').textContent = '남 ' + (c.m >= c.cap ? '마감' : c.m + '명') + ' · 여 ' + (c.f >= c.cap ? '마감' : c.f + '명') + ' 접수';
   fullHint();
 }
 function fullHint() {
