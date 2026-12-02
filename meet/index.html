@@ -11,9 +11,17 @@
 <meta name="theme-color" content="#0f0b09">
 <link rel="icon" href="img/logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap">
 <link rel="stylesheet" href="style.css">
 <style>
+:root{--display:"Noto Serif KR","Noto Sans KR",serif;--bg:#0e0b0a;--panel:#171210;--panel2:#1c1613;--line:#2e241d;--gold:#cfae6b;--gold2:#e9d3a0}
+h1,h2,.top b,.seat-h b,.trust b,.tl time,.apc b,.code,.big{font-weight:700!important;letter-spacing:-.01em}
+h1{font-size:30px}h2{font-size:20px;margin:40px 0 12px;padding-top:18px;border-top:1px solid var(--line)}
+.top b{font-size:17px}.chip{background:transparent;color:var(--gold2);border:1px solid var(--gold);font-weight:500}
+.card,.trust,.seatbox,.rules,.review,details{border-radius:12px}
+.seatbox{background:var(--panel);border-color:var(--line)}.apc div{border-color:var(--line)}
+.btn{border-radius:10px;font-size:16px}.hero2{border-radius:14px}
+.jobs span{border-color:var(--line);color:var(--ink);font-weight:500}
 
 .stage{min-height:70vh;display:flex;flex-direction:column;justify-content:center;gap:16px;padding-top:10px}
 .mascot{width:110px;height:auto;margin:0 auto;display:block}
@@ -194,22 +202,7 @@
     <div class="card"><small>인원</small><strong>남 6 · 여 6</strong><small>26~34세 · 혼자 신청 · <em class="key">신분증 지참</em></small></div>
     <div class="card"><small>참가비</small><strong class="price">남 35,000원<br>여 25,000원</strong><small>칵테일 2잔 포함 (시그니처·위스키 제외)</small></div>
   </div>
-
-  <h2>참가비에 들어 있어요</h2>
-  <ul class="incl">
-    <li><span>🍸</span><div><b>칵테일 2잔</b><small>시그니처·위스키만 빼고 골라요</small></div></li>
-    <li><span>🎲</span><div><b>호스트 3명이 진행</b><small>남자 호스트 · 여자 호스트 · 사장님이 끝까지 함께해요</small></div></li>
-    <li><span>💌</span><div><b>비밀 호감권</b><small>폰으로 조용히, 서로 고르면 알려 드려요</small></div></li>
-    <li><span>🪪</span><div><b>본인 확인된 분만</b><small>신청서·인스타나 사진·당일 신분증</small></div></li>
-  </ul>
-
-  <h2>자리는 이렇게 돌아요</h2>
-  <div class="rot card">
-    <div class="rot-t"><small>A 테이블</small><div class="rot-r f"><i>여</i><i>여</i><i>여</i></div><div class="rot-r m" id="rotA"><i>1</i><i>2</i><i>3</i></div></div>
-    <div class="rot-mid"><span>⇄</span><small>남자분만<br>이동</small></div>
-    <div class="rot-t"><small>B 테이블</small><div class="rot-r f"><i>여</i><i>여</i><i>여</i></div><div class="rot-r m" id="rotB"><i>4</i><i>5</i><i>6</i></div></div>
-    <p class="note" style="grid-column:1/-1;margin:4px 0 0;text-align:center">3:3으로 앉고, 중간에 남자분만 옆 테이블로 가요. 그래서 여섯 명을 모두 만나요.</p>
-  </div>
+  <p class="note" style="margin-top:10px">참가비에는 칵테일 2잔, 호스트 진행과 게임, 비밀 호감권이 들어 있어요.</p>
 
   <h2>그날 저녁 순서</h2>
   <ol class="tl">
@@ -500,7 +493,7 @@ function fullHint() {}
 function loadSeats() { API_COUNT().then(j => { if (j && j.ok) drawSeats(j); else throw 0; }).catch(() => { $('seatAt').textContent = '자리 수를 못 불러왔어요'; }); }
 document.querySelectorAll('input[name="gender"]').forEach(r => r.addEventListener('change', () => fullHint()));
 { const d = Math.ceil((new Date('2026-12-18T00:00:00+09:00') - Date.now()) / 864e5); $('dday').textContent = d > 0 ? 'D-' + d : d === 0 ? '오늘이에요' : '지난 회차'; }
-{ let k = 0; const A = $('rotA'), B = $('rotB'); if (!matchMedia('(prefers-reduced-motion: reduce)').matches) setInterval(() => { A.classList.add('sw'); B.classList.add('sw'); setTimeout(() => { k ^= 1; const a = k ? [4, 5, 6] : [1, 2, 3], b = k ? [1, 2, 3] : [4, 5, 6]; [...A.children].forEach((e, i) => e.textContent = a[i]); [...B.children].forEach((e, i) => e.textContent = b[i]); A.classList.remove('sw'); B.classList.remove('sw'); }, 450); }, 3200); }
+{ let k = 0; const A = $('rotA'), B = $('rotB'); if (A && B && !matchMedia('(prefers-reduced-motion: reduce)').matches) setInterval(() => { A.classList.add('sw'); B.classList.add('sw'); setTimeout(() => { k ^= 1; const a = k ? [4, 5, 6] : [1, 2, 3], b = k ? [1, 2, 3] : [4, 5, 6]; [...A.children].forEach((e, i) => e.textContent = a[i]); [...B.children].forEach((e, i) => e.textContent = b[i]); A.classList.remove('sw'); B.classList.remove('sw'); }, 450); }, 3200); }
 const toForm = e => { e.preventDefault(); $('formTop').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
 $('heroGo').onclick = toForm; $('stickyGo').onclick = toForm;
 if ('IntersectionObserver' in window) { let inForm = false; const upd = () => { $('sticky').hidden = inForm || !$('done').hidden || $('tab-apply').hidden; };
