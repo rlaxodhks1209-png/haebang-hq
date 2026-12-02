@@ -101,6 +101,8 @@
 .trust b{font-family:var(--display);font-weight:400;font-size:20px}
 .trust ul{margin:8px 0 0;padding-left:18px;font-size:14.5px;color:var(--ink)}
 .trust li{margin:4px 0}
+.wipe{margin:12px 0 0;text-align:center;background:#2a171b;border:1px solid #5a2f38;border-radius:14px;padding:12px;font-size:14.5px;color:var(--muted);line-height:1.5}
+.wipe strong{display:block;font-size:22px;color:var(--key);font-weight:800}
 .incl{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .incl li{display:flex;gap:10px;align-items:flex-start;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px}
 .incl span{font-size:22px;line-height:1.2}.incl b{display:block;font-size:15px}.incl small{display:block;color:var(--muted);font-size:12.5px;line-height:1.4}
@@ -177,7 +179,8 @@
     <ul><li>남자 호스트 1 · <em class="key">여자 호스트 1</em> · 사장님, 세 명이 끝까지 자리에 있어요</li>
     <li>아무나 받지 않아요. 신청서와 본인 확인을 거친 분만 모셔요</li>
     <li>닉네임으로만 진행하고, 연락처는 서로 고른 두 분만 나눠요</li>
-    <li>신청서와 사진은 사장님만 보고, 행사 한 달 뒤 지워요</li></ul></div>
+</ul>
+    <p class="wipe">신청서와 사진은 사장님만 보고<br><strong>행사 한 달 뒤 모두 지워요</strong></p></div>
 
   <h2>한눈에 보기</h2>
   <div class="grid">
@@ -266,7 +269,8 @@
           <button type="button" class="btn ghost" id="photoBtn">📷 본인 사진 올리기</button>
           <div class="pv" id="pv" hidden><img id="pvImg" alt="올린 사진 미리보기"><button type="button" id="pvDel" aria-label="사진 빼기">✕ 빼기</button></div>
         </div>
-        <div class="hint">얼굴이 잘 보이는 최근 사진 1장 · <em class="key">사장님만 보는 비공개 폴더</em>에 저장하고, 행사 한 달 뒤 지워요.</div></div>
+        <div class="hint">얼굴이 잘 보이는 최근 사진 1장</div>
+        <p class="wipe" style="margin-top:10px">인스타 아이디와 사진은 사장님만 보고<br><strong>행사 한 달 뒤 모두 지워요</strong></p></div>
     </div>
 
     <div class="fs" data-step="3" hidden>
