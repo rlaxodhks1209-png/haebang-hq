@@ -107,6 +107,37 @@ h1{font-size:30px}h2{font-size:20px;margin:40px 0 12px;padding-top:18px;border-t
 .jobs small{display:block;color:var(--muted);font-size:13px;font-weight:700;margin-bottom:6px}
 .jobs div{display:flex;flex-wrap:wrap;gap:6px}
 .jobs span{border:1px solid var(--gold);color:var(--gold2);border-radius:99px;padding:3px 11px;font-size:13.5px;font-weight:700}
+.jobs .prof{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.prof>div{display:block;background:rgba(0,0,0,.22);border:1px solid var(--line);border-radius:10px;padding:9px 11px}
+.prof b{display:block;font-size:15px;color:var(--ink)}
+.prof span{display:block;border:0;padding:0;border-radius:0;font-size:12.5px;font-weight:400;color:var(--muted)}
+.dash{margin-top:14px;background:linear-gradient(180deg,#191412,#130f0d);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 20px 40px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.04)}
+.dash-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.dash-h div{display:flex;align-items:center;gap:8px}.dash-h b{font-size:17px;font-weight:700}.dash-h small{color:var(--muted);font-size:12px}
+.live{width:9px;height:9px;border-radius:50%;background:#58d68d;box-shadow:0 0 0 0 rgba(88,214,141,.6);animation:live 1.8s infinite}
+@keyframes live{70%{box-shadow:0 0 0 9px rgba(88,214,141,0)}100%{box-shadow:0 0 0 0 rgba(88,214,141,0)}}
+.kpi{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:8px}
+.k{background:#0f0c0a;border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:0}
+.k small{display:block;color:var(--muted);font-size:12px;font-weight:500}
+.k b{font-family:var(--body);font-weight:700;font-size:32px;line-height:1.15;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.k span{font-size:13px;color:var(--muted);margin-left:2px}
+.k em{display:block;font-style:normal;font-size:11px;color:var(--muted);margin-top:4px}
+.k.total{border-color:#5b4a2a;background:linear-gradient(180deg,#1f1810,#120e0a)}.k.total b{color:var(--gold2)}
+.bar{height:4px;border-radius:9px;background:#2a211b;margin-top:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--gold);border-radius:9px;transition:width .8s}
+.charts{display:grid;grid-template-columns:1fr;gap:8px;margin-top:8px}
+@media (min-width:500px){.charts{grid-template-columns:1fr 1fr}}
+.chart{background:#0f0c0a;border:1px solid var(--line);border-radius:12px;padding:12px}
+.chart h3,.dash-sub{margin:0 0 8px;font-family:var(--body);font-size:12px;font-weight:500;color:var(--muted);letter-spacing:.02em}
+.dash-sub{margin:14px 0 8px}
+.brow{display:grid;grid-template-columns:96px 1fr 18px;align-items:center;gap:8px;font-size:13px;margin:6px 0}
+.brow span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.brow b{text-align:right;font-variant-numeric:tabular-nums;font-weight:500;color:var(--muted)}
+.btrack{height:8px;background:#2a211b;border-radius:9px;overflow:hidden}.btrack i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#8a6f3c,var(--gold2))}
+.dash .prof{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dash .prof>div{display:flex;align-items:center;gap:10px;background:#0f0c0a;border:1px solid var(--line);border-radius:12px;padding:9px 10px;min-width:0}
+.dash .prof i{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#2a211b;color:var(--gold2);font-style:normal;font-size:11px;font-weight:700}
+.dash .prof b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dash .prof span{display:block;font-size:12px;color:var(--muted)}
+.dash-note{margin:12px 0 0;font-size:12px;color:var(--muted);line-height:1.6}.dash-note b{color:var(--gold2)}
+@media (prefers-reduced-motion:reduce){.live{animation:none}}
 .seat-note{margin:8px 0 0;font-size:12px;color:var(--muted)}
 .sd{width:11px;height:11px;border-width:2px;vertical-align:-1px;margin:0 4px 0 6px}.seat-note .sd:first-child{margin-left:0}
 .trust{margin-top:14px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px 16px}
@@ -181,11 +212,22 @@ h1{font-size:30px}h2{font-size:20px;margin:40px 0 12px;padding-top:18px;border-t
     </div>
   </section>
 
-  <section class="seatbox" aria-live="polite">
-    <div class="seat-h"><b>현재 지원 현황</b><small id="seatAt">확인하는 중…</small></div>
-    <div class="apc"><div><small>남</small><b id="cntM">–</b><span>명 지원</span></div><div><small>여</small><b id="cntF">–</b><span>명 지원</span></div></div>
-    <div class="jobs" id="jobsBox" hidden><small>지원한 남자분들이 하는 일</small><div id="jobsM"></div></div>
-    <p class="seat-note">지원해 주신 분 중에서 <b style="color:var(--gold2)">남 6명 · 여 6명, 총 12명</b>을 모셔요. 선착순이 아니라 신청서를 보고 연락드려요.</p>
+  <section class="dash" aria-live="polite">
+    <header class="dash-h"><div><i class="live"></i><b>지원 현황</b></div><small id="seatAt">확인하는 중…</small></header>
+    <div class="kpi">
+      <div class="k total"><small>총 지원</small><b id="cntT">–</b><span>명</span><em>선정 12명</em></div>
+      <div class="k"><small>남</small><b id="cntM">–</b><span>명</span><div class="bar"><i id="barM"></i></div><em>선정 6명</em></div>
+      <div class="k"><small>여</small><b id="cntF">–</b><span>명</span><div class="bar"><i id="barF"></i></div><em>선정 6명</em></div>
+    </div>
+    <div id="jobsBox" hidden>
+      <div class="charts">
+        <div class="chart"><h3>남자 지원자 · 하는 일</h3><div id="chJob"></div></div>
+        <div class="chart"><h3>남자 지원자 · 나이대</h3><div id="chAge"></div></div>
+      </div>
+      <h3 class="dash-sub">남자 지원자 한눈에</h3>
+      <div class="prof" id="profM"></div>
+    </div>
+    <p class="dash-note">지원해 주신 분 중에서 <b>남 6명 · 여 6명, 총 12명</b>을 모셔요. 선착순이 아니라 신청서를 보고 연락드려요. 이름·정확한 나이·회사 이름은 표시하지 않아요.</p>
   </section>
 
   <div class="trust"><b>안심하고 오세요</b>
@@ -290,7 +332,7 @@ h1{font-size:30px}h2{font-size:20px;margin:40px 0 12px;padding-top:18px;border-t
         </ul>
       </div>
       <label class="check"><input type="checkbox" id="agreeRules"><span><em class="key">규칙과 환불 규정</em>에 동의해요 <i style="color:var(--rose);font-style:normal">*</i></span></label>
-      <label class="check"><input type="checkbox" id="agreePrivacy"><span>개인정보 수집·이용에 동의해요 <i style="color:var(--rose);font-style:normal">*</i><small>신청 접수·본인 확인·안내 연락에만 쓰고, 행사 끝나고 한 달 뒤 삭제해요. 하는 일은 "사무직"처럼 큰 분류로만 지원 현황에 표시될 수 있어요(이름·회사 이름은 표시하지 않아요).</small></span></label>
+      <label class="check"><input type="checkbox" id="agreePrivacy"><span>개인정보 수집·이용에 동의해요 <i style="color:var(--rose);font-style:normal">*</i><small>신청 접수·본인 확인·안내 연락에만 쓰고, 행사 끝나고 한 달 뒤 삭제해요. 나이대·하는 일(큰 분류)·MBTI는 "30대 초반 · 사무직"처럼 지원 현황에 표시될 수 있어요(이름·정확한 나이·회사 이름은 표시하지 않아요).</small></span></label>
     </div>
     <div class="hp" aria-hidden="true"><label>website<input type="text" id="website" tabindex="-1" autocomplete="off"></label></div>
 
@@ -480,13 +522,24 @@ $('photo').addEventListener('change', async e => {
 });
 const API_COUNT = () => fetch(API + '?action=count').then(r => r.json());
 let seatCnt = null;
+function bars(box, rows) {
+  box.textContent = ''; const max = Math.max(1, ...rows.map(x => x.n));
+  rows.forEach(x => { const r = document.createElement('div'), l = document.createElement('span'), t = document.createElement('div'), f = document.createElement('i'), n = document.createElement('b');
+    r.className = 'brow'; l.textContent = x.k; t.className = 'btrack'; f.style.width = Math.round(x.n / max * 100) + '%'; n.textContent = x.n; t.appendChild(f); r.append(l, t, n); box.appendChild(r); });
+}
 function drawSeats(c) {
   seatCnt = c;
-  $('cntM').textContent = c.m; $('cntF').textContent = c.f;
-  const jb = $('jobsM'); jb.textContent = ''; const js = (c.jobsM || []).filter(x => x && x.k && x.n > 0);
-  js.forEach(x => { const e = document.createElement('span'); e.textContent = x.k + ' ' + x.n; jb.appendChild(e); });
-  $('jobsBox').hidden = !js.length;
-  const t = new Date(); $('seatAt').textContent = t.getHours() + ':' + String(t.getMinutes()).padStart(2, '0') + ' 기준';
+  $('cntM').textContent = c.m; $('cntF').textContent = c.f; $('cntT').textContent = c.m + c.f;
+  $('barM').style.width = Math.min(100, c.m / c.cap * 100) + '%'; $('barF').style.width = Math.min(100, c.f / c.cap * 100) + '%';
+  const ps = (c.profM || []).filter(x => x && x.j).map(x => Object.assign({}, x, { j: x.j === '기타' ? '준비 중·기타' : x.j }));
+  const tally = key => { const m = {}; ps.forEach(x => { if (x[key]) m[x[key]] = (m[x[key]] || 0) + 1; }); return Object.keys(m).map(k => ({ k, n: m[k] })); };
+  bars($('chJob'), tally('j').sort((a, b) => b.n - a.n));
+  const order = ['20대 후반', '30대 초반', '30대 중반']; bars($('chAge'), tally('a').sort((a, b) => order.indexOf(a.k) - order.indexOf(b.k)));
+  const pf = $('profM'); pf.textContent = '';
+  ps.forEach((x, i) => { const e = document.createElement('div'), av = document.createElement('i'), w = document.createElement('div'), a = document.createElement('b'), b = document.createElement('span');
+    av.textContent = 'M' + (i + 1); a.textContent = x.j; b.textContent = [x.a, x.m].filter(Boolean).join(' · '); w.append(a, b); e.append(av, w); pf.appendChild(e); });
+  $('jobsBox').hidden = !ps.length;
+  const t = new Date(); $('seatAt').textContent = t.getHours() + ':' + String(t.getMinutes()).padStart(2, '0') + ' 기준 · 실시간';
   $('stickyTxt').textContent = '현재 남 ' + c.m + '명 · 여 ' + c.f + '명 지원';
 }
 function fullHint() {}
