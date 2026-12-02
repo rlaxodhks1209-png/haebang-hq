@@ -97,6 +97,10 @@
 .apc span{font-size:15px;font-weight:700}
 .seat-note{margin:8px 0 0;font-size:12px;color:var(--muted)}
 .sd{width:11px;height:11px;border-width:2px;vertical-align:-1px;margin:0 4px 0 6px}.seat-note .sd:first-child{margin-left:0}
+.trust{margin-top:14px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px 16px}
+.trust b{font-family:var(--display);font-weight:400;font-size:20px}
+.trust ul{margin:8px 0 0;padding-left:18px;font-size:14.5px;color:var(--ink)}
+.trust li{margin:4px 0}
 .incl{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .incl li{display:flex;gap:10px;align-items:flex-start;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px}
 .incl span{font-size:22px;line-height:1.2}.incl b{display:block;font-size:15px}.incl small{display:block;color:var(--muted);font-size:12.5px;line-height:1.4}
@@ -169,6 +173,12 @@
     <p class="seat-note">지원해 주신 분 중에서 <b style="color:var(--gold2)">남 6명 · 여 6명, 총 12명</b>을 모셔요. 선착순이 아니라 신청서를 보고 연락드려요.</p>
   </section>
 
+  <div class="trust"><b>안심하고 오세요</b>
+    <ul><li>남자 호스트 1 · <em class="key">여자 호스트 1</em> · 사장님, 세 명이 끝까지 자리에 있어요</li>
+    <li>아무나 받지 않아요. 신청서와 본인 확인을 거친 분만 모셔요</li>
+    <li>닉네임으로만 진행하고, 연락처는 서로 고른 두 분만 나눠요</li>
+    <li>신청서와 사진은 사장님만 보고, 행사 한 달 뒤 지워요</li></ul></div>
+
   <h2>한눈에 보기</h2>
   <div class="grid">
     <div class="card"><small>일시</small><strong>12/18 (금) 18:30~20:30</strong><small><em class="key">18:20까지 도착</em></small></div>
@@ -180,7 +190,7 @@
   <h2>참가비에 들어 있어요</h2>
   <ul class="incl">
     <li><span>🍸</span><div><b>칵테일 2잔</b><small>시그니처·위스키만 빼고 골라요</small></div></li>
-    <li><span>🎲</span><div><b>사회자 진행 · 게임</b><small>어색할 틈 없이 풀어 드려요</small></div></li>
+    <li><span>🎲</span><div><b>호스트 3명이 진행</b><small>남자 호스트 · 여자 호스트 · 사장님이 끝까지 함께해요</small></div></li>
     <li><span>💌</span><div><b>비밀 호감권</b><small>폰으로 조용히, 서로 고르면 알려 드려요</small></div></li>
     <li><span>🪪</span><div><b>본인 확인된 분만</b><small>신청서·인스타나 사진·당일 신분증</small></div></li>
   </ul>
@@ -236,10 +246,7 @@
     </div>
 
     <div class="fs" data-step="2" hidden>
-      <div class="two">
-        <div class="field"><label for="height">키 (cm) <i>*</i></label><input id="height" name="height" type="number" inputmode="numeric" min="140" max="210" required></div>
-        <div class="field"><label for="weight">몸무게 (kg) <i>*</i></label><input id="weight" name="weight" type="number" inputmode="numeric" min="35" max="150" required></div>
-      </div>
+      <div class="field"><label for="height">키 (cm) <span style="font-weight:400;color:var(--muted);font-size:13px">· 안 적어도 돼요</span></label><input id="height" name="height" type="number" inputmode="numeric" min="140" max="210"></div>
       <div class="field"><label for="mbti">MBTI</label>
         <select id="mbti" name="mbti"><option value="">선택 안 함</option></select></div>
       <div class="field"><span class="legend">주량 <i>*</i></span>
@@ -259,7 +266,7 @@
           <button type="button" class="btn ghost" id="photoBtn">📷 본인 사진 올리기</button>
           <div class="pv" id="pv" hidden><img id="pvImg" alt="올린 사진 미리보기"><button type="button" id="pvDel" aria-label="사진 빼기">✕ 빼기</button></div>
         </div>
-        <div class="hint">얼굴이 잘 보이는 최근 사진 1장 · 사진은 사장님만 보는 비공개 폴더에 저장돼요.</div></div>
+        <div class="hint">얼굴이 잘 보이는 최근 사진 1장 · <em class="key">사장님만 보는 비공개 폴더</em>에 저장하고, 행사 한 달 뒤 지워요.</div></div>
     </div>
 
     <div class="fs" data-step="3" hidden>
@@ -302,7 +309,7 @@
   </section>
 
   <h2>자주 묻는 질문</h2>
-  <details><summary>혼자 가면 어색하지 않을까요?</summary><p>모두 혼자 와요. 시작하자마자 사회자가 게임으로 분위기를 풀어 드려요.</p></details>
+  <details><summary>혼자 가면 어색하지 않을까요?</summary><p>모두 혼자 와요. 남자 호스트, 여자 호스트, 사장님 세 명이 시작부터 끝까지 함께하고, 게임으로 분위기를 풀어 드려요.</p></details>
   <details><summary>어떤 분들이 오나요?</summary><p>신청서와 본인 확인(인스타 계정 또는 본인 사진)을 거친 분만 모셔요. 당일에는 신분증도 확인해요.</p></details>
   <details><summary>신청하면 바로 확정인가요?</summary><p>아니에요. 신청서를 보고 문자로 연락드려요. 입금 안내 문자를 받고 6시간 안에 입금하시면 확정이에요.</p></details>
   <details><summary>마음에 드는 사람이 없으면요?</summary><p>호감권을 안 보내도 괜찮아요. 칵테일 두 잔과 즐거운 두 시간은 남아요.</p></details>
@@ -498,7 +505,7 @@ function setStep(n) {
 function drawReview() {
   const v = id => $(id).value.trim(), box = $('review'); box.textContent = '';
   [['이름', v('name')], ['휴대폰', v('phone')], ['출생 · 성별', v('birth') + '년생 · ' + radio('gender')], ['닉네임', v('nick')], ['하는 일', v('job')],
-   ['키 · 몸무게', v('height') + 'cm · ' + v('weight') + 'kg'], ['MBTI', v('mbti') || '선택 안 함'], ['주량', radio('drink')], ['취미', v('hobby')], ['이상형', v('ideal')],
+   ['키', v('height') ? v('height') + 'cm' : '안 적음'], ['MBTI', v('mbti') || '선택 안 함'], ['주량', radio('drink')], ['취미', v('hobby')], ['이상형', v('ideal')],
    ['본인 확인', [v('insta') && '인스타 ' + v('insta'), photoData && '사진 1장'].filter(Boolean).join(' · ')]].forEach(([k, val]) => {
     const r = document.createElement('div'), a = document.createElement('span'), b = document.createElement('b'); a.textContent = k; b.textContent = val; r.append(a, b); box.appendChild(r); });
 }
@@ -511,10 +518,8 @@ function check(n) {
     for (const [id, label] of [['nick', '닉네임'], ['job', '하는 일']]) if (!v(id)) return [label + '을(를) 적어 주세요.', $(id)];
   }
   if (n === 2) {
-    for (const [id, label] of [['height', '키'], ['weight', '몸무게']]) if (!v(id)) return [label + '을(를) 적어 주세요.', $(id)];
-    const h = +v('height'), w = +v('weight');
-    if (!(h >= 140 && h <= 210)) return ['키는 140~210 사이 숫자로 적어 주세요.', $('height')];
-    if (!(w >= 35 && w <= 150)) return ['몸무게는 35~150 사이 숫자로 적어 주세요.', $('weight')];
+    const h = +v('height');
+    if (v('height') && !(h >= 140 && h <= 210)) return ['키는 140~210 사이 숫자로 적어 주세요.', $('height')];
     if (!radio('drink')) return ['주량을 골라 주세요.', $('d1')];
     for (const [id, label] of [['hobby', '취미'], ['ideal', '이상형']]) if (!v(id)) return [label + '을(를) 적어 주세요.', $(id)];
     if (!v('insta') && !photoData) return ['인스타그램 아이디를 적거나 본인 사진을 올려 주세요.', $('insta')];
@@ -537,7 +542,7 @@ $('f').addEventListener('submit', async e => {
   const v = id => $(id).value.trim();
   for (const n of [1, 2, 3]) { const bad = check(n); if (bad) return fail(bad[0], bad[1]); }
   const body = { type: 'apply', website: $('website').value, name: v('name'), phone: v('phone'), birth: v('birth'), gender: radio('gender'),
-    nick: v('nick'), job: v('job'), mbti: v('mbti'), height: v('height'), weight: v('weight'), drink: radio('drink'),
+    nick: v('nick'), job: v('job'), mbti: v('mbti'), height: v('height') || '미기재', weight: '미기재', drink: radio('drink'),
     hobby: v('hobby'), ideal: v('ideal'), insta: v('insta'), photo: photoData ? { type: 'image/jpeg', data: photoData } : null, agreeRules: true, agreePrivacy: true };
   $('go').disabled = true; $('go').textContent = '보내는 중…';
   try {
