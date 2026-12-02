@@ -95,6 +95,10 @@
 .apc small{display:block;color:var(--muted);font-size:13px;font-weight:700}
 .apc b{font-family:var(--display);font-weight:400;font-size:44px;color:var(--gold2);line-height:1.1;margin-right:4px}
 .apc span{font-size:15px;font-weight:700}
+.jobs{margin-top:10px}
+.jobs small{display:block;color:var(--muted);font-size:13px;font-weight:700;margin-bottom:6px}
+.jobs div{display:flex;flex-wrap:wrap;gap:6px}
+.jobs span{border:1px solid var(--gold);color:var(--gold2);border-radius:99px;padding:3px 11px;font-size:13.5px;font-weight:700}
 .seat-note{margin:8px 0 0;font-size:12px;color:var(--muted)}
 .sd{width:11px;height:11px;border-width:2px;vertical-align:-1px;margin:0 4px 0 6px}.seat-note .sd:first-child{margin-left:0}
 .trust{margin-top:14px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px 16px}
@@ -172,6 +176,7 @@
   <section class="seatbox" aria-live="polite">
     <div class="seat-h"><b>현재 지원 현황</b><small id="seatAt">확인하는 중…</small></div>
     <div class="apc"><div><small>남</small><b id="cntM">–</b><span>명 지원</span></div><div><small>여</small><b id="cntF">–</b><span>명 지원</span></div></div>
+    <div class="jobs" id="jobsBox" hidden><small>지원한 남자분들이 하는 일</small><div id="jobsM"></div></div>
     <p class="seat-note">지원해 주신 분 중에서 <b style="color:var(--gold2)">남 6명 · 여 6명, 총 12명</b>을 모셔요. 선착순이 아니라 신청서를 보고 연락드려요.</p>
   </section>
 
@@ -292,7 +297,7 @@
         </ul>
       </div>
       <label class="check"><input type="checkbox" id="agreeRules"><span><em class="key">규칙과 환불 규정</em>에 동의해요 <i style="color:var(--rose);font-style:normal">*</i></span></label>
-      <label class="check"><input type="checkbox" id="agreePrivacy"><span>개인정보 수집·이용에 동의해요 <i style="color:var(--rose);font-style:normal">*</i><small>신청 접수·본인 확인·안내 연락에만 쓰고, 행사 끝나고 한 달 뒤 삭제해요.</small></span></label>
+      <label class="check"><input type="checkbox" id="agreePrivacy"><span>개인정보 수집·이용에 동의해요 <i style="color:var(--rose);font-style:normal">*</i><small>신청 접수·본인 확인·안내 연락에만 쓰고, 행사 끝나고 한 달 뒤 삭제해요. 하는 일은 "사무직"처럼 큰 분류로만 지원 현황에 표시될 수 있어요(이름·회사 이름은 표시하지 않아요).</small></span></label>
     </div>
     <div class="hp" aria-hidden="true"><label>website<input type="text" id="website" tabindex="-1" autocomplete="off"></label></div>
 
@@ -485,6 +490,9 @@ let seatCnt = null;
 function drawSeats(c) {
   seatCnt = c;
   $('cntM').textContent = c.m; $('cntF').textContent = c.f;
+  const jb = $('jobsM'); jb.textContent = ''; const js = (c.jobsM || []).filter(x => x && x.k && x.n > 0);
+  js.forEach(x => { const e = document.createElement('span'); e.textContent = x.k + ' ' + x.n; jb.appendChild(e); });
+  $('jobsBox').hidden = !js.length;
   const t = new Date(); $('seatAt').textContent = t.getHours() + ':' + String(t.getMinutes()).padStart(2, '0') + ' 기준';
   $('stickyTxt').textContent = '현재 남 ' + c.m + '명 · 여 ' + c.f + '명 지원';
 }
