@@ -242,7 +242,7 @@ h1{font-size:30px}h2{font-size:20px;margin:40px 0 12px;padding-top:18px;border-t
   <div class="grid">
     <div class="card"><small>일시</small><strong>12/18 (금) 18:30~20:30</strong><small><em class="key">18:20까지 도착</em></small></div>
     <div class="card"><small>장소</small><strong>해방 혼술바</strong><small>부천 신중동 · 신중동역 3번 출구 5분</small></div>
-    <div class="card"><small>인원</small><strong>남 6 · 여 6</strong><small>지원자가 많으면 늘릴 수 있어요 · 26~34세 · 여자분은 친구와 둘이 신청 가능 · <em class="key">신분증 지참</em></small></div>
+    <div class="card"><small>인원</small><strong>남 6 · 여 6</strong><small>지원자가 많으면 늘릴 수 있어요 · 26~34세 · 혼자 신청 · <em class="key">신분증 지참</em></small></div>
     <div class="card"><small>참가비</small><strong class="price">남 35,000원<br>여 25,000원</strong><small>칵테일 2잔 + 기본 안주 포함 (시그니처·위스키 제외)</small></div>
   </div>
   <p class="note" style="margin-top:10px">참가비에는 칵테일 2잔, 기본 안주, 호스트 진행과 게임, 비밀 호감권이 들어 있어요.</p>
@@ -360,7 +360,7 @@ h1{font-size:30px}h2{font-size:20px;margin:40px 0 12px;padding-top:18px;border-t
   <h2>자주 묻는 질문</h2>
   <details><summary>가치관 소개팅이 뭐예요?</summary><p>첫인상만 보고 끝나는 자리가 아니에요. 연애·일·주말 같은 질문 카드와 밸런스 게임으로 서로 생각을 들어 보고, 잘 맞는 사람을 찾는 소개팅이에요. 호스트가 처음부터 끝까지 진행해요.</p></details>
   <details><summary>지원자가 많으면 어떻게 되나요?</summary><p>기본은 남 6명 · 여 6명이에요. 지원자가 많으면 남녀 같은 수로 인원을 늘릴 수 있어요. 늘어나면 신청하신 분께 문자로 알려 드려요.</p></details>
-  <details><summary>친구랑 같이 가도 되나요?</summary><p>여자분은 친구와 둘이 신청할 수 있어요. 각자 신청서를 쓰고 ‘같이 신청하는 친구 이름’ 칸에 서로 이름을 적어 주세요. 두 분을 함께 모셔요.</p></details>
+  
   <details><summary>혼자 가면 어색하지 않을까요?</summary><p>모두 혼자 와요. 남자 호스트, 여자 호스트, 사장님 세 명이 시작부터 끝까지 함께하고, 게임으로 분위기를 풀어 드려요.</p></details>
   <details><summary>어떤 분들이 오나요?</summary><p>신청서와 본인 확인(인스타 계정 또는 본인 사진)을 거친 분만 모셔요. 당일에는 신분증도 확인해요.</p></details>
   <details><summary>신청하면 바로 확정인가요?</summary><p>아니에요. 신청서를 보고 문자로 연락드려요. 입금 안내 문자를 받고 6시간 안에 입금하시면 확정이에요.</p></details>
@@ -550,7 +550,7 @@ function drawSeats(c) {
   const t = new Date(); $('seatAt').textContent = t.getHours() + ':' + String(t.getMinutes()).padStart(2, '0') + ' 기준 · 실시간';
   $('stickyTxt').textContent = '현재 남 ' + c.m + '명 · 여 ' + c.f + '명 지원';
 }
-function fullHint() { const f = radio('gender') === '여성'; $('fullHint').hidden = !f; if (!f) $('friend').value = ''; }
+function fullHint() { $('fullHint').hidden = true; $('friend').value = ''; }
 function loadSeats() { API_COUNT().then(j => { if (j && j.ok) drawSeats(j); else throw 0; }).catch(() => { $('seatAt').textContent = '자리 수를 못 불러왔어요'; }); }
 document.querySelectorAll('input[name="gender"]').forEach(r => r.addEventListener('change', () => fullHint()));
 { const d = Math.ceil((new Date('2026-12-18T00:00:00+09:00') - Date.now()) / 864e5); $('dday').textContent = d > 0 ? 'D-' + d : d === 0 ? '오늘이에요' : '지난 회차'; }
