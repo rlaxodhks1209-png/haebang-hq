@@ -536,7 +536,7 @@ function drawSeats(c) {
   seatCnt = c;
   $('cntM').textContent = c.m; $('cntF').textContent = c.f; $('cntT').textContent = c.m + c.f;
   $('barM').style.width = Math.min(100, c.m / c.cap * 100) + '%'; $('barF').style.width = Math.min(100, c.f / c.cap * 100) + '%';
-  const ps = (c.profM || []).filter(x => x && x.j).map(x => Object.assign({}, x, { j: x.j === '기타' ? '준비 중·기타' : x.j }));
+  const ps = (c.profM || []).filter(x => x && x.j).map(x => Object.assign({}, x, { j: x.j }));
   const tally = key => { const m = {}; ps.forEach(x => { if (x[key]) m[x[key]] = (m[x[key]] || 0) + 1; }); return Object.keys(m).map(k => ({ k, n: m[k] })); };
   bars($('chJob'), tally('j').sort((a, b) => b.n - a.n));
   const order = ['20대 후반', '30대 초반', '30대 중반']; bars($('chAge'), tally('a').sort((a, b) => order.indexOf(a.k) - order.indexOf(b.k)));
