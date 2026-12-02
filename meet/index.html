@@ -215,9 +215,9 @@ h1{font-size:30px}h2{font-size:20px;margin:40px 0 12px;padding-top:18px;border-t
   <section class="dash" aria-live="polite">
     <header class="dash-h"><div><i class="live"></i><b>지원 현황</b></div><small id="seatAt">확인하는 중…</small></header>
     <div class="kpi">
-      <div class="k total"><small>총 지원</small><b id="cntT">–</b><span>명</span><em>선정 12명</em></div>
-      <div class="k"><small>남</small><b id="cntM">–</b><span>명</span><div class="bar"><i id="barM"></i></div><em>선정 6명</em></div>
-      <div class="k"><small>여</small><b id="cntF">–</b><span>명</span><div class="bar"><i id="barF"></i></div><em>선정 6명</em></div>
+      <div class="k total"><small>총 지원</small><b id="cntT">–</b><span>명</span><em>남녀 모두 지원 받는 중</em></div>
+      <div class="k"><small>남</small><b id="cntM">–</b><span>명</span><div class="bar"><i id="barM"></i></div><em>계속 받는 중</em></div>
+      <div class="k"><small>여</small><b id="cntF">–</b><span>명</span><div class="bar"><i id="barF"></i></div><em>계속 받는 중</em></div>
     </div>
     <div id="jobsBox" hidden>
       <div class="charts">
@@ -536,7 +536,7 @@ function bars(box, rows) {
 function drawSeats(c) {
   seatCnt = c;
   $('cntM').textContent = c.m; $('cntF').textContent = c.f; $('cntT').textContent = c.m + c.f;
-  $('barM').style.width = Math.min(100, c.m / c.cap * 100) + '%'; $('barF').style.width = Math.min(100, c.f / c.cap * 100) + '%';
+  $('barM').style.width = Math.min(100, c.m / Math.max(12, c.m + 2) * 100) + '%'; $('barF').style.width = Math.min(100, c.f / Math.max(12, c.f + 2) * 100) + '%';
   const ps = (c.profM || []).filter(x => x && x.j).map(x => Object.assign({}, x, { j: x.j }));
   const tally = key => { const m = {}; ps.forEach(x => { if (x[key]) m[x[key]] = (m[x[key]] || 0) + 1; }); return Object.keys(m).map(k => ({ k, n: m[k] })); };
   bars($('chJob'), tally('j').sort((a, b) => b.n - a.n));
