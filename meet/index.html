@@ -376,7 +376,7 @@ h1{font-size:30px}h2{font-size:20px;margin:40px 0 12px;padding-top:18px;border-t
     </div>
 
     <div class="fs" data-step="2" hidden>
-      <div class="field"><label for="height">키 (cm) <i>*</i></label><input id="height" name="height" type="number" inputmode="numeric" min="140" max="210"></div>
+      <div class="field"><label for="height">키 (cm) <i>*</i></label><input id="height" name="height" type="number" inputmode="numeric"></div>
       <div class="field"><label for="mbti">MBTI</label>
         <select id="mbti" name="mbti"><option value="">선택 안 함</option></select></div>
       <div class="field"><span class="legend">주량 <i>*</i></span>
@@ -669,7 +669,7 @@ function check(n) {
   if (n === 2) {
     const h = +v('height');
     if (!v('height')) return ['키를 적어 주세요.', $('height')];
-    if (!(h >= 140 && h <= 210)) return ['키는 140~210 사이 숫자로 적어 주세요.', $('height')];
+    if (!(h > 0)) return ['키는 숫자로 적어 주세요.', $('height')];
     if (!radio('drink')) return ['주량을 골라 주세요.', $('d1')];
     for (const [id, label] of [['hobby', '취미'], ['ideal', '이상형']]) if (!v(id)) return [label + '을(를) 적어 주세요.', $(id)];
     if (!v('insta') && !photoData) return ['인스타그램 아이디를 적거나 본인 사진을 올려 주세요.', $('insta')];
