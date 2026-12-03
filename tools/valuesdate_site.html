@@ -159,6 +159,11 @@ summary:after{content:"+";position:absolute;right:4px;top:13px;font:400 24px "Co
 details[open] summary:after{content:"–"}
 details p{padding:0 0 18px;color:var(--muted);font-size:15px}
 
+.links{display:grid;gap:10px;margin-top:56px}
+.links a{display:flex;align-items:center;justify-content:space-between;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px 18px;text-decoration:none}
+.links b{font-size:16px}
+.links small{display:block;color:var(--muted);font-size:13px}
+.links i{font-style:normal;color:var(--rose);font-size:20px}
 footer{text-align:center;margin-top:70px;color:var(--muted);font-size:13px}
 footer .en{font-size:26px;color:var(--ink);display:block;margin-bottom:6px}
 .sticky{position:fixed;left:0;right:0;bottom:0;z-index:6;background:rgba(255,253,249,.95);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
@@ -350,6 +355,11 @@ footer .en{font-size:26px;color:var(--ink);display:block;margin-bottom:6px}
     <details><summary>취소하면 환불되나요?</summary><p>12월 11일(금)까지 전액, 12~15일은 50%, 16일부터와 당일 불참은 환불이 없어요.</p></details>
   </section>
 
+  <nav class="links" aria-label="링크">
+    <a href="#apply" id="lnkApply"><span><b>Values Date 신청하기</b><small>12/18(금) · 26~34세 · 신청서 3단계</small></span><i>→</i></a>
+    <a href="https://haebang-bar.github.io/" target="_blank" rel="noopener"><span><b>해방 바 둘러보기</b><small>부천 신중동 · Values Date가 열리는 곳</small></span><i>↗</i></a>
+  </nav>
+
   <footer>
     <span class="en">Values Date ♡</span>
     대화로 알아 가는 소개팅 · 부천 신중동<br>문의 · Values Date 인스타그램 DM
@@ -406,7 +416,7 @@ loadSeats(); setInterval(() => { if (!document.hidden) loadSeats(); }, 60000);
 
 // 스크롤 · 스티키
 const toForm = e => { e.preventDefault(); $('formTop').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
-['heroGo', 'stickyGo', 'topGo'].forEach(id => $(id).onclick = toForm);
+['heroGo', 'stickyGo', 'topGo', 'lnkApply'].forEach(id => $(id).onclick = toForm);
 if ('IntersectionObserver' in window) {
   let inForm = false, past = false; const upd = () => { $('sticky').hidden = inForm || !past || !$('done').hidden; };
   new IntersectionObserver(es => { inForm = es[0].isIntersecting; upd(); }, { rootMargin: '0px 0px -20% 0px' }).observe($('apply'));
