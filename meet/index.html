@@ -376,7 +376,7 @@ h1{font-size:30px}h2{font-size:20px;margin:40px 0 12px;padding-top:18px;border-t
     </div>
 
     <div class="fs" data-step="2" hidden>
-      <div class="field"><label for="height">키 (cm) <span style="font-weight:400;color:var(--muted);font-size:13px">· 안 적어도 돼요</span></label><input id="height" name="height" type="number" inputmode="numeric" min="140" max="210"></div>
+      <div class="field"><label for="height">키 (cm) <i>*</i></label><input id="height" name="height" type="number" inputmode="numeric" min="140" max="210"></div>
       <div class="field"><label for="mbti">MBTI</label>
         <select id="mbti" name="mbti"><option value="">선택 안 함</option></select></div>
       <div class="field"><span class="legend">주량 <i>*</i></span>
@@ -419,7 +419,7 @@ h1{font-size:30px}h2{font-size:20px;margin:40px 0 12px;padding-top:18px;border-t
         </ul>
       </div>
       <label class="check"><input type="checkbox" id="agreeRules"><span><em class="key">규칙과 환불 규정</em>에 동의해요 <i style="color:var(--rose);font-style:normal">*</i></span></label>
-      <label class="check"><input type="checkbox" id="agreePrivacy"><span>개인정보 수집·이용에 동의해요 <i style="color:var(--rose);font-style:normal">*</i><small>신청 접수·본인 확인·안내 연락에만 쓰고, 행사 끝나고 한 달 뒤 삭제해요. 나이대·하는 일(큰 분류)·MBTI는 "30대 초반 · 사무직"처럼 지원 현황에 표시될 수 있어요(이름·정확한 나이·회사 이름은 표시하지 않아요).</small></span></label>
+      <label class="check"><input type="checkbox" id="agreePrivacy"><span>개인정보 수집·이용에 동의해요 <i style="color:var(--rose);font-style:normal">*</i><small>신청 접수·본인 확인·안내 연락에만 쓰고, 행사 끝나고 한 달 뒤 삭제해요. 나이대·하는 일(큰 분류)·키·MBTI는 "30대 초반 · 사무직"처럼 지원 현황에 표시될 수 있어요(이름·정확한 나이·회사 이름은 표시하지 않아요).</small></span></label>
     </div>
     <div class="hp" aria-hidden="true"><label>website<input type="text" id="website" tabindex="-1" autocomplete="off"></label></div>
 
@@ -654,7 +654,7 @@ function setStep(n) {
 function drawReview() {
   const v = id => $(id).value.trim(), box = $('review'); box.textContent = '';
   [['이름', v('name')], ['휴대폰', v('phone')], ['출생 · 성별', v('birth') + '년생 · ' + radio('gender')], ['닉네임', v('nick')], ['하는 일', v('job')],
-   ['키', v('height') ? v('height') + 'cm' : '안 적음'], ['MBTI', v('mbti') || '선택 안 함'], ['주량', radio('drink')], ['취미', v('hobby')], ['이상형', v('ideal')], ...(v('friend') ? [['같이 오는 친구', v('friend')]] : []),
+   ['키', v('height') + 'cm'], ['MBTI', v('mbti') || '선택 안 함'], ['주량', radio('drink')], ['취미', v('hobby')], ['이상형', v('ideal')], ...(v('friend') ? [['같이 오는 친구', v('friend')]] : []),
    ['본인 확인', [v('insta') && '인스타 ' + v('insta'), photoData && '사진 1장'].filter(Boolean).join(' · ')]].forEach(([k, val]) => {
     const r = document.createElement('div'), a = document.createElement('span'), b = document.createElement('b'); a.textContent = k; b.textContent = val; r.append(a, b); box.appendChild(r); });
 }
@@ -668,7 +668,8 @@ function check(n) {
   }
   if (n === 2) {
     const h = +v('height');
-    if (v('height') && !(h >= 140 && h <= 210)) return ['키는 140~210 사이 숫자로 적어 주세요.', $('height')];
+    if (!v('height')) return ['키를 적어 주세요.', $('height')];
+    if (!(h >= 140 && h <= 210)) return ['키는 140~210 사이 숫자로 적어 주세요.', $('height')];
     if (!radio('drink')) return ['주량을 골라 주세요.', $('d1')];
     for (const [id, label] of [['hobby', '취미'], ['ideal', '이상형']]) if (!v(id)) return [label + '을(를) 적어 주세요.', $(id)];
     if (!v('insta') && !photoData) return ['인스타그램 아이디를 적거나 본인 사진을 올려 주세요.', $('insta')];
