@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Values Date · 솔로들의 크리스마스 파티</title>
+<title>Solo X-mas · 솔로들의 크리스마스 파티 · Values Date</title>
 <meta name="description" content="12월 25일(금) 크리스마스 부천 · 20~34세 · 12명 소규모 · 질문 카드와 밸런스 게임으로 대화하며 노는 솔로 크리스마스 파티">
 <meta property="og:title" content="Values Date · 12.25 CHRISTMAS">
 <meta property="og:description" content="솔로들의 크리스마스 파티 · 20~34세 · 12명 소규모 · 부천">
@@ -182,6 +182,24 @@ footer .en{font-size:26px;color:var(--ink);display:block;margin-bottom:6px}
 .sticky .btn{width:auto;flex:0 0 auto;min-height:46px;padding:0 22px;font-size:16px}
 @media (max-width:360px){.two{grid-template-columns:1fr}.topics{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.dot{animation:none}}
+
+/* ===== 크리스마스 파티 테마 (블랙 · 레드 · 화이트) ===== */
+:root{--bg:#0e0b0c;--paper:#181314;--ink:#fbf4ef;--muted:#b6a7a4;--line:#33292a;--wine:#e0313f;--rose:#ff8a94;--blush:#2a1a1c;--sky:#f3ece6;--gold:#e9c47c}
+body{background:radial-gradient(1200px 600px at 50% -200px,#3a0f15 0%,transparent 70%),var(--bg)}
+header{background:rgba(14,11,12,.88)!important;border-bottom-color:#2c2223!important}
+.hero h1.en{color:#fff}.hero h1.en em{color:var(--wine);text-shadow:0 0 34px rgba(224,49,63,.45)}
+.hero .date{color:var(--gold)}.byline{margin-top:6px;font-family:"Cormorant Garamond",serif;font-style:italic;color:var(--muted);letter-spacing:.08em}
+.orn{color:var(--gold)!important}
+.btn{background:var(--wine);color:#fff;box-shadow:0 10px 30px rgba(224,49,63,.3)}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:none}
+.card,.info,.game{background:var(--paper)!important;border-color:var(--line)!important;color:var(--ink)}
+.tags span{background:var(--paper)!important;border-color:var(--line)!important;color:var(--ink)!important}
+.dday{background:var(--wine)!important;color:#fff!important}
+input,select,textarea{background:#120e0f!important;color:var(--ink)!important;border-color:var(--line)!important}
+.sticky{background:rgba(14,11,12,.95)!important;border-top-color:var(--line)!important}
+.sticky span,#stickyTxt{color:var(--ink)!important}
+.seg{background:#120e0f!important}.seg label{color:var(--ink)}
+
 </style>
 </head>
 <body>
@@ -191,9 +209,10 @@ footer .en{font-size:26px;color:var(--ink);display:block;margin-bottom:6px}
 <div class="wrap" id="top">
   <div class="hero">
     <p class="date">12 · 25 · CHRISTMAS</p>
-    <h1 class="en">Values<br><em>Date</em></h1>
+    <h1 class="en">Solo<br><em>X-mas</em></h1>
     <p class="ko">솔로들의 크리스마스 파티</p>
-    <div class="orn">♡</div>
+    <p class="byline">by Values Date</p>
+    <div class="orn">✦</div>
     <div class="tags"><span><b>20~34세</b></span><span><b>12명</b> 소규모</span><span>부천</span><span>저녁 6:30–8:30</span></div>
     <span class="dday" id="dday">D-15</span>
     <a class="btn" href="#apply" id="heroGo">신청서 쓰러 가기</a>
@@ -215,14 +234,14 @@ footer .en{font-size:26px;color:var(--ink);display:block;margin-bottom:6px}
   </section>
 
   <section>
-    <p class="kick">Conversation</p>
-    <h2>이런 이야기를 나눠요</h2>
-    <p class="lead">가벼운 이야기부터 천천히. 대답하기 어려운 질문은 패스해도 괜찮아요.</p>
+    <p class="kick">Party</p>
+    <h2>이날 밤 이렇게 놀아요</h2>
+    <p class="lead">어색할 틈 없게, 호스트가 처음부터 끝까지 판을 깔아 드려요.</p>
     <div class="topics">
-      <div class="card"><em>Daily</em><b>일상</b><p>주말엔 뭐 하면서 쉬어요?<br>요즘 제일 즐거운 일은?</p></div>
-      <div class="card"><em>Values</em><b>가치관</b><p>돈 · 일 · 시간,<br>나한테 제일 중요한 건?</p></div>
-      <div class="card"><em>Love</em><b>연애관</b><p>연락은 매일?<br>필요할 때만?</p></div>
-      <div class="card"><em>Future</em><b>앞으로</b><p>5년 뒤 나는<br>어디서 뭘 하고 있을까?</p></div>
+      <div class="card"><em>Welcome</em><b>🍸 웰컴 칵테일</b><p>들어오자마자 한 잔.<br>이름표 받고 시작해요.</p></div>
+      <div class="card"><em>Secret Santa</em><b>🎁 시크릿 산타</b><p>1만 원 안쪽 선물 하나씩.<br>뽑기로 바꿔 가져가요.</p></div>
+      <div class="card"><em>Games</em><b>🎲 크리스마스 게임</b><p>질문 카드 · 밸런스 게임으로<br>테이블마다 웃음 터지게.</p></div>
+      <div class="card"><em>Secret Like</em><b>💌 비밀 호감권</b><p>마음에 든 사람 몰래 골라요.<br>서로 골랐을 때만 알려 드려요.</p></div>
     </div>
   </section>
 
@@ -237,11 +256,11 @@ footer .en{font-size:26px;color:var(--ink);display:block;margin-bottom:6px}
 
   <section>
     <p class="kick">Program</p>
-    <h2>두 시간은 이렇게 흘러가요</h2>
+    <h2>파티는 이렇게 흘러가요</h2>
     <ol class="flow">
-      <li data-n="1"><small>PART ONE</small><b>가치관 질문 카드</b><p>3:3 테이블에서 카드를 한 장씩 뽑아 대답해요. 호스트가 옆에서 대화를 이어 줘요.</p><div class="q">"연인과 싸우면, 바로 풀어요? 시간이 필요해요?"</div></li>
-      <li data-n="2"><small>PART TWO</small><b>자리 이동 &amp; 밸런스 게임</b><p>남자분들만 옆 테이블로 한 번 이동해요. 새 테이블에서 둘 중 하나를 동시에 골라요.</p><div class="bal"><span>집 데이트</span><i>vs</i><span>밖 데이트</span></div></li>
-      <li data-n="3"><small>PART THREE</small><b>비밀 호감권</b><p>마음에 드는 분을 폰으로 최대 2명 골라요. 서로 고른 경우에만 조용히 알려 드려요.</p></li>
+      <li data-n="1"><small>WELCOME · 18:20</small><b>웰컴 칵테일 &amp; 이름표</b><p>신분증 확인하고 닉네임 이름표를 받아요. 칵테일 한 잔 들고 3:3 테이블로.</p></li><li data-n="2"><small>PART ONE · 18:30</small><b>테이블 게임 &amp; 크리스마스 질문 카드</b><p>가벼운 게임으로 어색함 깨고, 카드 한 장씩 뽑아 이야기해요. 호스트가 옆에서 이어 줘요.</p><div class="q">"올해 받은 선물 중 제일 기억에 남는 건?"</div></li>
+      <li data-n="3"><small>PART TWO</small><b>시크릿 산타 &amp; 자리 섞기</b><p>가져온 선물을 뽑기로 교환하고, 자리를 한 번 섞어 새 테이블에서 밸런스 게임.</p><div class="bal"><span>북적이는 파티</span><i>vs</i><span>둘만의 시간</span></div></li>
+      <li data-n="4"><small>FINALE · ~20:30</small><b>비밀 호감권</b><p>마음에 드는 분을 폰으로 최대 2명 골라요. 서로 고른 경우에만 조용히 알려 드려요.</p></li>
     </ol>
   </section>
 
@@ -267,7 +286,7 @@ footer .en{font-size:26px;color:var(--ink);display:block;margin-bottom:6px}
       <div><dt>인원</dt><dd>남 6 · 여 6, 12명<small>지원이 많으면 최대 20명(남 10 · 여 10)</small></dd></div>
       <div><dt>드레스코드</dt><dd>블랙 · 레드 · 화이트</dd></div>
       <div><dt>참가비</dt><dd><div class="price"><span>남자<b>35,000원</b></span><span>여자<b>25,000원</b></span></div><small style="margin-top:8px">칵테일 2잔 + 기본 안주 포함</small></dd></div>
-      <div><dt>준비물</dt><dd>신분증 (입장할 때 확인해요)</dd></div>
+      <div><dt>준비물</dt><dd>신분증 · 1만 원 안쪽 선물 1개<small>신분증은 입장할 때 확인해요 · 선물은 시크릿 산타 교환용</small></dd></div>
     </dl>
   </section>
 
@@ -363,7 +382,7 @@ footer .en{font-size:26px;color:var(--ink);display:block;margin-bottom:6px}
   <section>
     <p class="kick">FAQ</p>
     <h2>자주 묻는 질문</h2>
-    <details><summary>Values Date가 뭐예요?</summary><p>첫인상만 보고 끝나는 자리가 아니에요. 질문 카드와 밸런스 게임으로 서로 생각을 들어 보고, 잘 맞는 사람을 찾는 크리스마스 파티예요. 호스트가 처음부터 끝까지 진행해요.</p></details>
+    <details><summary>Values Date가 뭐예요?</summary><p>혼자 보내기 아까운 크리스마스, 솔로들이 모여 노는 파티예요. 웰컴 칵테일, 시크릿 산타, 테이블 게임과 밸런스 게임으로 자연스럽게 친해지고, 마음에 든 사람은 비밀 호감권으로 표시해요. 호스트가 처음부터 끝까지 진행해요.</p></details>
     <details><summary>혼자 가면 어색하지 않을까요?</summary><p>모두 혼자 와요. 남자 호스트, 여자 호스트, 대표 세 명이 함께하고, 카드와 게임이 대화를 이어 줘서 말주변이 없어도 괜찮아요.</p></details>
     <details><summary>질문 카드는 어떤 내용이에요?</summary><p>일상 · 가치관 · 연애관 · 앞으로, 네 가지 주제예요. 가벼운 질문부터 시작하고, 대답하기 어려운 질문은 패스해도 돼요.</p></details>
     <details><summary>밸런스 게임은 어떻게 해요?</summary><p>"집 데이트 vs 밖 데이트"처럼 둘 중 하나를 동시에 골라요. 고른 이유를 이야기하다 보면 자연스럽게 대화가 이어져요. 점수 매기기가 아니에요.</p></details>
@@ -377,7 +396,7 @@ footer .en{font-size:26px;color:var(--ink);display:block;margin-bottom:6px}
   </section>
 
   <nav class="links" aria-label="링크">
-    <a href="#apply" id="lnkApply"><span><b>Values Date 신청하기</b><small>12/25(금) · 20~34세 · 신청서 3단계</small></span><i>→</i></a>
+    <a href="#apply" id="lnkApply"><span><b>Solo X-mas 파티 신청하기</b><small>12/25(금) · 20~34세 · 신청서 3단계</small></span><i>→</i></a>
   </nav>
 
   <footer>
