@@ -44,7 +44,7 @@ nav a{flex:none;color:inherit;text-decoration:none;padding:10px 14px;border-radi
 nav a[aria-current=page]{background:var(--bg);color:var(--ink);opacity:1}
 main{max-width:1240px;margin:0 auto;padding:24px 16px 64px}
 #status{font-size:14px;color:var(--mute);margin:0 0 12px}
-.staff nav a[href="#home"],.staff nav a[href="#ledger"],.staff nav a[href="#orders"],.staff #dLow,.staff #rNew,.staff #rForm,.staff .adm{display:none!important}.staff .rc{cursor:default}
+.staff nav a[href="#home"],.staff nav a[href="#ledger"],.staff nav a[href="#orders"],.staff #dLow,.staff #stores,.staff #rNew,.staff #rForm,.staff .adm{display:none!important}.staff .rc{cursor:default}
 </style>
 <header>
   <div class="top">
@@ -456,7 +456,7 @@ async function load(){
   drawCat();renderAll();
   if(!cat.length&&!recipes.length&&j.role==='owner')$('seedBox').classList.remove('hide');
 }
-function setRole(r){staff=r!=='owner';document.body.classList.toggle('staff',staff);$('who').textContent=staff?'직원':'사장님';if(staff)$('rForm').classList.add('hide');route();renderRecipes()}
+function setRole(r,s){staff=r!=='owner';if(staff&&S[s]){store=s;drawStores()}document.body.classList.toggle('staff',staff);$('who').textContent=staff?(S[s]||'')+' 직원':'사장님';if(staff)$('rForm').classList.add('hide');route();renderRecipes()}
 
 /* login */
 $('apiRow').classList.toggle('hide',!!API_DEFAULT);$('apiIn').value=API;
@@ -465,7 +465,7 @@ $('loginForm').addEventListener('submit',async e=>{
   if(!API_DEFAULT){API=$('apiIn').value.trim();try{localStorage.setItem('hb-api',API)}catch(_){}}
   pin=$('pinIn').value.trim();
   try{const j=await call('login');try{localStorage.setItem('hb-pin',pin)}catch(_){}
-    $('login').classList.add('hide');$('pinIn').value='';$('loginMsg').textContent='';setRole(j.role);await load();
+    $('login').classList.add('hide');$('pinIn').value='';$('loginMsg').textContent='';setRole(j.role,j.store);await load();
   }catch(err){$('loginMsg').textContent=API?'들어갈 수 없어요: '+err.message:'서버 주소를 넣어주세요.'}
 });
 $('logout').addEventListener('click',()=>{pin='';try{localStorage.removeItem('hb-pin')}catch(_){}inv=[];orders=[];recipes=[];ledger=[];cat=[];renderAll();$('login').classList.remove('hide')});
@@ -479,7 +479,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&pin&&$('l
 drawStores();route();
 $('lDate').value=today();$('lMonth').value=today().slice(0,7);$('lStore').innerHTML=opts('s1');
 renderDraft();renderAll();$('status').textContent='';
-if(pin&&API){call('login').then(j=>{$('login').classList.add('hide');setRole(j.role);return load()}).catch(()=>{$('login').classList.remove('hide')})}
+if(pin&&API){call('login').then(j=>{$('login').classList.add('hide');setRole(j.role,j.store);return load()}).catch(()=>{$('login').classList.remove('hide')})}
 else $('login').classList.remove('hide');
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
