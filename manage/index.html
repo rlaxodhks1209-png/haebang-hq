@@ -247,25 +247,34 @@ details.o .in{padding:0 16px 16px}
 
   <section id="v-schedule" class="hide">
 <style>
-.wk{display:flex;align-items:center;gap:8px;margin:6px 0 14px}
-.wk b{flex:1;text-align:center;font-size:17px}
-.wk button{flex:none}
-.days{display:grid;gap:10px}
-.day{border:1px solid var(--line);border-radius:14px;padding:10px 14px;background:var(--soft)}
-.day.today{border-color:#d9b46a;box-shadow:inset 4px 0 0 #d9b46a}
-.day h3{margin:0 0 4px;font-size:15px;display:flex;justify-content:space-between}
-.day h3 span{color:var(--mute);font-weight:500;font-size:13px}
-.sh{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px dashed var(--line)}
-.sh:first-of-type{border-top:0}
-.sh .t{font-family:"Space Grotesk",sans-serif;font-weight:700;font-size:16px;min-width:104px}
-.sh .p{flex:1;font-size:16px}
-.sh .p small{display:block;color:var(--mute);font-size:12.5px}
+.wk{display:flex;align-items:center;gap:8px;margin:6px 0 10px}
+.wk b{flex:1;text-align:center;font-size:19px;font-family:"Space Grotesk","Pretendard Variable",sans-serif}
+.wk button{flex:none;width:48px;padding:0}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal .dw{text-align:center;font-size:12px;font-weight:700;color:var(--mute);padding:4px 0}
+.cal .dw:first-child{color:var(--red)}.cal .dw:last-child{color:#7aa7ff}
+.cell{min-height:78px;border:1px solid var(--line);border-radius:10px;padding:4px;background:var(--soft);display:flex;flex-direction:column;gap:2px;text-align:left;cursor:pointer;min-width:0;font:inherit;color:inherit}
+.cell.out{opacity:.35}
+.cell.today{border-color:#d9b46a;box-shadow:inset 0 0 0 1px #d9b46a}
+.cell.sel{background:color-mix(in srgb,#d9b46a 22%,var(--soft))}
+.cell .dn{font-size:13px;font-weight:700;font-family:"Space Grotesk",sans-serif}
+.cell .dn.sun{color:var(--red)}.cell .dn.sat{color:#7aa7ff}
+.chip{display:block;font-size:11px;line-height:1.3;border-radius:5px;padding:1px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#0f0b09;font-weight:600}
+.more2{font-size:11px;color:var(--mute)}
+.dayd{margin-top:14px;border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--soft)}
+.dayd h3{margin:0 0 6px;font-size:17px}
+.sh{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px dashed var(--line)}
+.sh .t{font-family:"Space Grotesk",sans-serif;font-weight:700;font-size:16px;min-width:108px}
+.sh .p{flex:1;font-size:16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sh .p i{width:10px;height:10px;border-radius:50%;flex:none}
+.sh .p small{width:100%;color:var(--mute);font-size:12.5px}
 .sh .st{font-size:12px;color:var(--mute);border:1px solid var(--line);border-radius:99px;padding:1px 8px}
 .sh button{min-height:36px;padding:0 10px;font-size:13px}
-.day .none{color:var(--mute);font-size:14px;padding:4px 0}
+.dayd .none{color:var(--mute);font-size:14px;padding:6px 0}
+@media(max-width:420px){.cell{min-height:64px;padding:3px}.chip{font-size:10px;padding:0 3px}}
 </style>
     <h2>스케줄</h2>
-    <p class="lead">이번 주 근무표예요.<span class="adm"> 사장님만 추가·수정할 수 있어요.</span></p>
+    <p class="lead">날짜를 누르면 그날 근무가 아래에 자세히 나와요.<span class="adm"> 사장님만 추가·수정할 수 있어요.</span></p>
     <div class="card adm" style="margin-bottom:14px">
       <div class="row">
         <select id="sStore" aria-label="매장"></select>
@@ -277,8 +286,9 @@ details.o .in{padding:0 16px 16px}
         <button class="p" id="sAdd">추가</button>
       </div>
     </div>
-    <div class="wk"><button class="g" id="wPrev" aria-label="지난주">◀</button><b id="wLabel"></b><button class="g" id="wNext" aria-label="다음주">▶</button></div>
-    <div class="days" id="sDays"></div>
+    <div class="wk"><button class="g" id="wPrev" aria-label="지난달">◀</button><b id="wLabel"></b><button class="g" id="wNext" aria-label="다음달">▶</button></div>
+    <div class="cal" id="sCal"></div>
+    <div class="dayd" id="sDays"></div>
   </section>
 
   <section id="v-ledger" class="hide">
@@ -508,23 +518,39 @@ $('rfSave').addEventListener('click',async()=>{
 $('rfDel').addEventListener('click',e=>{if(!editR)return;if(e.target.dataset.c){db.doc('recipes/'+editR).delete().catch(fail);$('rForm').classList.add('hide')}else{e.target.dataset.c=1;e.target.textContent='정말 삭제'}});
 
 /* SCHEDULE */
-let sched=[],wOff=0;
+let sched=[],mOff=0,selDay=null;
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const DOW=['일','월','화','수','목','금','토'];
-function weekDays(){const t=new Date();const m=new Date(t.getFullYear(),t.getMonth(),t.getDate()-((t.getDay()+6)%7)+wOff*7);return [...Array(7)].map((_,i)=>new Date(m.getFullYear(),m.getMonth(),m.getDate()+i))}
+const PAL=['#d9b46a','#e7a0a8','#9ed3b0','#9fc2f0','#d7b0f0','#f0c48f','#b8d98a','#f2a7d4'];
+const colorOf=n=>PAL[[...String(n)].reduce((a,c)=>a+c.codePointAt(0),0)%PAL.length];
+const hm=t=>String(t||'').replace(/^0/,'').replace(':00','');
 function renderSchedule(){
-  const ds=weekDays(),td=today();
-  $('wLabel').textContent=`${ds[0].getMonth()+1}/${ds[0].getDate()} ~ ${ds[6].getMonth()+1}/${ds[6].getDate()}`+(wOff===0?' (이번 주)':'');
+  const td=today();if(!selDay)selDay=td;
+  const now=new Date(),first=new Date(now.getFullYear(),now.getMonth()+mOff,1);
+  const y=first.getFullYear(),mo=first.getMonth();
+  $('wLabel').textContent=`${y}년 ${mo+1}월`;
   $('sStore').innerHTML=opts(store==='all'?($('sStore').value||'s1'):store);
-  if(!$('sDate').value)$('sDate').value=td;
-  $('sDays').innerHTML=ds.map(d=>{const k=ymd(d);const list=sched.filter(s=>s.date===k&&inStore(s.store)).sort((a,b)=>(a.start||'').localeCompare(b.start||''));
-    return `<div class="day${k===td?' today':''}"><h3>${d.getMonth()+1}/${d.getDate()} (${DOW[d.getDay()]})${k===td?'<span>오늘</span>':''}</h3>${list.length?list.map(s=>`<div class="sh" data-id="${esc(s.id)}"><span class="t">${esc(s.start||'')}~${esc(s.end||'')}</span><span class="p">${esc(s.name)}${s.memo?`<small>${esc(s.memo)}</small>`:''}</span>${store==='all'?`<span class="st">${s.store==='s1'?'1호점':'2호점'}</span>`:''}${staff?'':'<button class="g" data-a="del">삭제</button>'}</div>`).join(''):'<div class="none">근무 없음</div>'}</div>`}).join('');
+  if(!$('sDate').value)$('sDate').value=selDay;
+  const start=new Date(y,mo,1-first.getDay());
+  const mine=sched.filter(s=>inStore(s.store));
+  let html=DOW.map(d=>`<div class="dw">${d}</div>`).join('');
+  for(let i=0;i<42;i++){
+    const d=new Date(start.getFullYear(),start.getMonth(),start.getDate()+i);
+    if(i===35&&d.getMonth()!==mo)break;
+    const k=ymd(d),list=mine.filter(s=>s.date===k).sort((a,b)=>(a.start||'').localeCompare(b.start||''));
+    html+=`<button class="cell${d.getMonth()!==mo?' out':''}${k===td?' today':''}${k===selDay?' sel':''}" data-d="${k}" aria-label="${d.getMonth()+1}월 ${d.getDate()}일 근무 ${list.length}명"><span class="dn${d.getDay()===0?' sun':d.getDay()===6?' sat':''}">${d.getDate()}</span>${list.slice(0,3).map(s=>`<span class="chip" style="background:${colorOf(s.name)}">${esc(s.name)}</span>`).join('')}${list.length>3?`<span class="more2">+${list.length-3}</span>`:''}</button>`;
+  }
+  $('sCal').innerHTML=html;
+  const sd=new Date(selDay+'T00:00:00');const list=mine.filter(s=>s.date===selDay).sort((a,b)=>(a.start||'').localeCompare(b.start||''));
+  $('sDays').innerHTML=`<h3>${sd.getMonth()+1}월 ${sd.getDate()}일 (${DOW[sd.getDay()]})${selDay===td?' · 오늘':''}</h3>`+(list.length?list.map(s=>`<div class="sh" data-id="${esc(s.id)}"><span class="t">${esc(s.start||'')}~${esc(s.end||'')}</span><span class="p"><i style="background:${colorOf(s.name)}"></i>${esc(s.name)}${store==='all'?`<span class="st">${s.store==='s1'?'1호점':'2호점'}</span>`:''}${s.memo?`<small>${esc(s.memo)}</small>`:''}</span>${staff?'':'<button class="g" data-a="del">삭제</button>'}</div>`).join(''):'<div class="none">근무 없음</div>');
 }
-$('wPrev').addEventListener('click',()=>{wOff--;renderSchedule()});
-$('wNext').addEventListener('click',()=>{wOff++;renderSchedule()});
+$('wPrev').addEventListener('click',()=>{mOff--;renderSchedule()});
+$('wNext').addEventListener('click',()=>{mOff++;renderSchedule()});
+$('sCal').addEventListener('click',e=>{const c=e.target.closest('.cell');if(!c)return;selDay=c.dataset.d;$('sDate').value=selDay;renderSchedule()});
 $('sAdd').addEventListener('click',async()=>{
   const name=$('sName').value.trim();if(!name||!db){say('이름을 적어주세요.');return}
-  await db.doc('schedule/'+uid()).set({store:$('sStore').value,date:$('sDate').value||today(),name,start:$('sStart').value,end:$('sEnd').value,memo:$('sMemo').value.trim(),ts:Date.now()}).then(()=>{$('sName').value='';$('sMemo').value='';say('스케줄을 넣었어요.')}).catch(fail);
+  const date=$('sDate').value||today();selDay=date;
+  await db.doc('schedule/'+uid()).set({store:$('sStore').value,date,name,start:$('sStart').value,end:$('sEnd').value,memo:$('sMemo').value.trim(),ts:Date.now()}).then(()=>{$('sName').value='';$('sMemo').value='';say('스케줄을 넣었어요.')}).catch(fail);
 });
 $('sDays').addEventListener('click',e=>{const b=e.target.closest('button[data-a=del]');if(!b)return;const id=b.closest('[data-id]').dataset.id;if(b.dataset.c)db.doc('schedule/'+id).delete().catch(fail);else{b.dataset.c=1;b.textContent='정말 삭제'}});
 
