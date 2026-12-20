@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>해방 매장 관리</title>
-<meta name="description" content="두 매장의 주류 재고, 발주, 칵테일 레시피, 매출과 지출을 한곳에서 관리하는 바 운영 앱. 매장을 바꿔 가며 재고를 더하고 빼고, 금액표 단가로 발주서를 만들어 합계를 계산하고, 입고 처리하면 재고에 반영된다. 부족한 재고를 발주서에 한 번에 담고, 술마다 들어가는 메뉴를 보여준다. 흑백 바탕에 민트 포인트의 업무용 대시보드.">
+<meta name="description" content="두 매장의 주류 재고, 발주, 칵테일 레시피, 매출과 지출을 한곳에서 관리하는 바 운영 앱. 매장을 바꿔 가며 재고를 더하고 빼고, 금액표 단가로 발주서를 만들어 합계를 계산하고, 입고 처리하면 재고에 반영된다. 부족한 재고를 발주서에 한 번에 담고, 술마다 들어가는 메뉴를 보여준다. 해방 혼술바의 검정·금색 브랜드 색을 쓴 업무용 대시보드.">
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#0d0d0d">
+<meta name="theme-color" content="#0f0b09">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="해방 관리">
@@ -15,7 +15,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0d0d0d);--ink:light-dark(#0d0d0d,#f2f2f2);--mute:light-dark(#666,#9a9a9a);--line:light-dark(#e2e2e2,#2a2a2a);--soft:light-dark(#f5f5f5,#171717);--mint:#b8f5d0;--mintInk:light-dark(#0d0d0d,#b8f5d0);--red:light-dark(#d4002a,#ff6b81)}
+:root{color-scheme:light dark;--bg:light-dark(#faf6ef,#0f0b09);--ink:light-dark(#1a1411,#f5ead9);--mute:light-dark(#7a6a58,#b9a58f);--line:light-dark(#e6dccd,#3a2c22);--soft:light-dark(#f2eadd,#1a1411);--mint:#d9b46a;--mintInk:light-dark(#1a1411,#d9b46a);--red:light-dark(#d4002a,#ff6b81)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Pretendard Variable",Pretendard,system-ui,sans-serif;overflow-x:clip}
@@ -23,7 +23,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Pretendard V
 pre,.scroll{overflow-x:auto}
 button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
 button{cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--ink);background:var(--bg);padding:0 14px;font-weight:600}
-button.p{background:var(--ink);color:var(--bg)}button.g{border-color:var(--line)}
+button.p{background:#d9b46a;color:#0f0b09;border-color:#d9b46a}button.g{border-color:var(--line)}
 input,select,textarea{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:8px 10px;width:100%}
 :focus-visible{outline:3px solid var(--mint);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -31,13 +31,14 @@ input,select,textarea{min-height:44px;border:1px solid var(--line);border-radius
 </head>
 <body>
 <style>
-header{background:var(--ink);color:var(--bg)}
+header{background:#0f0b09;color:#f5ead9;border-bottom:1px solid #3a2c22}
 .top{max-width:1240px;margin:0 auto;padding:18px 16px 0;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
 h1{margin:0;font-size:clamp(28px,4vw,40px);line-height:1.05}
-h1 span{color:var(--mint)}
+h1 span{color:#d9b46a}
+h1 img{width:52px;height:52px;vertical-align:middle;margin-right:10px;border-radius:50%}
 .stores{display:flex;gap:6px;flex-wrap:wrap}
 .stores button{border-color:#555;background:transparent;color:inherit}
-.stores button[aria-pressed=true]{background:var(--mint);color:#0d0d0d;border-color:var(--mint)}
+.stores button[aria-pressed=true]{background:#d9b46a;color:#0f0b09;border-color:#d9b46a}
 nav{max-width:1240px;margin:0 auto;padding:12px 16px 0;display:flex;gap:4px;overflow-x:auto}
 nav a{flex:none;color:inherit;text-decoration:none;padding:10px 14px;border-radius:10px 10px 0 0;font-weight:600;opacity:.7}
 nav a[aria-current=page]{background:var(--bg);color:var(--ink);opacity:1}
@@ -47,7 +48,7 @@ main{max-width:1240px;margin:0 auto;padding:24px 16px 64px}
 </style>
 <header>
   <div class="top">
-    <h1>해방 <span>매장 관리</span></h1>
+    <h1><img src="logo.png" alt="">해방 <span>매장 관리</span></h1>
     <div class="row" style="flex:0 1 auto;gap:8px"><div class="stores" id="stores"></div><button id="logout" style="border-color:#555;background:transparent;color:inherit"><span id="who"></span> · 나가기</button></div>
   </div>
   <nav id="nav">
@@ -59,7 +60,7 @@ h2{font-size:26px;line-height:1.15;margin:0 0 6px}
 .lead{color:var(--mute);margin:0 0 18px}
 .grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
 .card{border:1px solid var(--line);border-radius:14px;padding:16px}
-.card.m{background:var(--mint);color:#0d0d0d;border-color:var(--mint)}
+.card.m{background:#d9b46a;color:#0f0b09;border-color:#d9b46a}
 .k{font-size:14px;color:inherit;opacity:.75}
 .big{font-size:clamp(28px,4vw,40px);font-weight:700;line-height:1.1}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -97,7 +98,7 @@ details.o .in{padding:0 16px 16px}
 </style>
 <div id="login" class="hide">
   <form id="loginForm">
-    <h1 style="font-size:34px">해방 <span>매장 관리</span></h1>
+    <img src="logo.png" alt="해방 혼술바" style="width:120px;height:120px;border-radius:50%;display:block;margin:0 auto 12px"><h1 style="font-size:30px;text-align:center">해방 <span>매장 관리</span></h1>
     <p>비밀번호를 넣어주세요. 사장님 비밀번호면 매출·지출까지, 직원 비밀번호면 재고·발주·레시피만 보여요.</p>
     <label id="apiRow">서버 주소<input id="apiIn" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off"></label>
     <label>비밀번호<input id="pinIn" type="password" inputmode="numeric" autocomplete="current-password" required></label>
@@ -106,11 +107,11 @@ details.o .in{padding:0 16px 16px}
   </form>
 </div>
 <style>
-#login{position:fixed;inset:0;z-index:20;background:#0d0d0d;color:#fff;display:grid;place-items:center;padding:20px}
-#login form{width:min(100%,380px)}#login h1 span{color:var(--mint)}#login p{opacity:.8}
-#login label{display:block;margin-top:12px;font-size:14px}#login input{margin-top:4px;background:#fff;color:#0d0d0d;border-color:#fff}
-#login button.p{background:var(--mint);color:#0d0d0d;border-color:var(--mint)}
-#loginMsg{color:var(--mint);min-height:1.5em}
+#login{position:fixed;inset:0;z-index:20;background:#0f0b09;color:#f5ead9;display:grid;place-items:center;padding:20px}
+#login form{width:min(100%,380px)}#login h1 span{color:#d9b46a}#login p{opacity:.8}
+#login label{display:block;margin-top:12px;font-size:14px}#login input{margin-top:4px;background:#1a1411;color:#f5ead9;border-color:#3a2c22}
+#login button.p{background:#d9b46a;color:#0f0b09;border-color:#d9b46a}
+#loginMsg{color:#f0d391;min-height:1.5em}
 </style>
 <main>
   <p id="status">불러오는 중…</p>
