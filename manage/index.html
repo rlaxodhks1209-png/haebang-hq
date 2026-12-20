@@ -141,15 +141,21 @@ details.o .in{padding:0 16px 16px}
 .locs button span{opacity:.6;margin-left:2px}
 .locs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .lowsum{flex:none;color:var(--red);font-weight:700;font-size:14px;margin-left:6px}
-.grp{margin-top:18px}
+.grp{margin-top:20px;break-inside:avoid}
 .lh{font-size:17px;margin:0 0 8px;display:flex;gap:8px;align-items:baseline}
 .lh span{font-size:13px;color:var(--mute);font-weight:500}
-.ilist{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))}
-.it{display:grid;grid-template-columns:1fr auto;grid-template-areas:'nm more' 'qb qb';gap:8px 10px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:10px 10px 10px 14px;background:var(--soft)}
-.it.low{border-color:var(--red);box-shadow:inset 4px 0 0 var(--red)}
+.ilist{display:grid;gap:0 18px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));border-top:1px solid var(--line)}
+.it{display:grid;grid-template-columns:1fr auto;grid-template-areas:'row row' 'nm more' 'qb qb';gap:0 10px;align-items:center;border-bottom:1px solid var(--line)}
+.it .row{grid-area:row;display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:46px;border:0;border-radius:0;background:none;padding:0 4px;text-align:left;font-weight:500}
+.rn{font-size:16px;display:flex;align-items:center;gap:6px}
+.rn em{font-style:normal;font-size:11px;font-weight:700;color:#fff;background:var(--red);border-radius:6px;padding:1px 6px}
+.qv{font-family:"Space Grotesk",sans-serif;font-size:19px;font-weight:700}
+.it.low .qv{color:var(--red)}
+.it:not(.open) .nm,.it:not(.open) .qb,.it:not(.open) .more{display:none}
+.it.open{background:var(--soft);border-radius:12px;padding:0 10px 10px;border-bottom-color:transparent;margin:4px 0}
+.it.open .nm{padding-bottom:6px}
+
 .nm{display:flex;flex-direction:column;gap:2px}
-.nm b{font-size:17px;line-height:1.25}
-.nm em{font-style:normal;font-size:12px;font-weight:700;color:var(--red)}
 .nm small{font-size:12.5px;color:var(--mute);line-height:1.35}
 .nm{grid-area:nm}.more{grid-area:more}
 .qb{grid-area:qb;display:grid;grid-template-columns:1fr 1fr 1.4fr 1fr 1fr;gap:6px}
@@ -167,7 +173,7 @@ details.o .in{padding:0 16px 16px}
 </style>
 <section id="v-inventory" class="hide">
     <h2>재고</h2>
-    <p class="lead">−, + 로 수량을 바꾸고, ⋯ 에서 최소 수량을 정해요. 최소 수량 이하면 빨간색이에요.</p>
+    <p class="lead">품목을 누르면 수량을 바꿀 수 있어요. 빨간 숫자는 부족한 거예요.</p>
     <div class="row">
       <input id="invAdd" list="catList" placeholder="품목 추가 (금액표에서 검색)">
       <input id="invAddQty" type="number" min="0" value="1" style="flex:0 0 90px" aria-label="수량">
@@ -321,7 +327,7 @@ function renderHome(){
 }
 
 /* INVENTORY */
-let invLoc='전체';
+let invLoc='전체',openInv=null;
 const locOf=i=>{const n=String(i.note||'');if(!n)return '주류·기타';return n.split(' · ')[0]||'주류·기타'};
 const isLow=i=>(+i.qty||0)<=(+i.min||0);
 const fmtQ=n=>{n=+n||0;return Number.isInteger(n)?String(n):String(Math.round(n*10)/10)};
@@ -342,7 +348,7 @@ function renderInv(){
   $('invTable').innerHTML=gk.map(g=>`<section class="grp"><h3 class="lh">${esc(g)} <span>${groups[g].length}</span></h3><div class="ilist">${groups[g].sort((a,b)=>(isLow(b)-isLow(a))||a.name.localeCompare(b.name,'ko')).map(i=>{
     const n=String(i.note||''),survey=n.includes('조사')?n.split(' · ').slice(1).join(' · '):'';
     const m=menusFor(i.name);
-    return `<div class="it${isLow(i)?' low':''}" data-id="${esc(i.id)}"><div class="nm"><b>${esc(i.name)}</b>${isLow(i)?'<em>부족</em>':''}${survey?`<small>${esc(survey)}</small>`:''}${m.length?`<small>메뉴 ${m.length}개 · ${esc(m.slice(0,3).join(', '))}${m.length>3?' 외':''}</small>`:''}</div><div class="qb"><button data-a="-1" aria-label="${esc(i.name)} 1 빼기">−1</button><button data-a="-0.1" class="s" aria-label="${esc(i.name)} 0.1 빼기">−.1</button><input class="num" data-f="qty" type="number" step="0.1" inputmode="decimal" value="${fmtQ(i.qty)}" aria-label="${esc(i.name)} 수량"><button data-a="0.1" class="s" aria-label="${esc(i.name)} 0.1 더하기">+.1</button><button data-a="1" aria-label="${esc(i.name)} 1 더하기">+1</button></div><details class="more"><summary aria-label="설정">⋯</summary><label>최소 <input class="num" data-f="min" type="number" step="0.1" inputmode="decimal" value="${fmtQ(i.min)}"></label><button class="g" data-a="del">삭제</button></details></div>`}).join('')}</div></section>`).join('');
+    return `<div class="it${isLow(i)?' low':''}${openInv===i.id?' open':''}" data-id="${esc(i.id)}"><button class="row" data-a="open" aria-expanded="${openInv===i.id}"><span class="rn">${esc(i.name)}${isLow(i)?'<em>부족</em>':''}</span><span class="qv num">${fmtQ(i.qty)}</span></button><div class="nm">${survey?`<small>${esc(survey)}</small>`:''}${m.length?`<small>메뉴 ${m.length}개 · ${esc(m.slice(0,3).join(', '))}${m.length>3?' 외':''}</small>`:''}</div><div class="qb"><button data-a="-1" aria-label="${esc(i.name)} 1 빼기">−1</button><button data-a="-0.1" class="s" aria-label="${esc(i.name)} 0.1 빼기">−.1</button><input class="num" data-f="qty" type="number" step="0.1" inputmode="decimal" value="${fmtQ(i.qty)}" aria-label="${esc(i.name)} 수량"><button data-a="0.1" class="s" aria-label="${esc(i.name)} 0.1 더하기">+.1</button><button data-a="1" aria-label="${esc(i.name)} 1 더하기">+1</button></div><details class="more"><summary aria-label="설정">⋯</summary><label>최소 <input class="num" data-f="min" type="number" step="0.1" inputmode="decimal" value="${fmtQ(i.min)}"></label><button class="g" data-a="del">삭제</button></details></div>`}).join('')}</div></section>`).join('');
 }
 async function setInv(id,patch){const cur=inv.find(i=>i.id===id);if(!cur||!db)return;const next={...cur,...patch};delete next.id;if('qty' in patch&&next.note)next.note=next.note.replace(/ · 조사 .*$/,'');await db.doc('inventory/'+id).set(next).catch(fail)}
 async function addInv(s,name,qty,ml){
@@ -359,6 +365,7 @@ $('invSearch').addEventListener('input',renderInv);
 $('invLocs').addEventListener('click',e=>{const b=e.target.closest('button[data-l]');if(!b)return;invLoc=b.dataset.l;renderInv()});$('invLowOnly').addEventListener('change',renderInv);
 $('invTable').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const id=b.closest('[data-id]')?.dataset.id;const cur=inv.find(i=>i.id===id);if(!cur)return;
+  if(b.dataset.a==='open'){openInv=openInv===id?null:id;renderInv();return}
   const st=parseFloat(b.dataset.a);if(!isNaN(st)){setInv(id,{qty:Math.max(0,Math.round(((+cur.qty||0)+st)*10)/10)});return}
   if(b.dataset.a==='del'){if(b.dataset.c){db.doc('inventory/'+id).delete().catch(fail)}else{b.dataset.c=1;b.textContent='정말 삭제';b.classList.remove('g')}}
 });
