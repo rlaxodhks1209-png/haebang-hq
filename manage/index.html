@@ -52,7 +52,7 @@ main{max-width:1240px;margin:0 auto;padding:24px 16px 64px}
     <div class="row" style="flex:0 1 auto;gap:8px"><div class="stores" id="stores"></div><button id="logout" style="border-color:#555;background:transparent;color:inherit"><span id="who"></span> · 나가기</button></div>
   </div>
   <nav id="nav">
-    <a href="#home">홈</a><a href="#inventory">재고</a><a href="#orders">발주</a><a href="#recipes">레시피</a><a href="#ledger">매출·지출</a>
+    <a href="#home">홈</a><a href="#inventory">재고</a><a href="#orders">발주</a><a href="#schedule">스케줄</a><a href="#recipes">레시피</a><a href="#ledger">매출·지출</a>
   </nav>
 </header>
 <style>
@@ -241,6 +241,42 @@ details.o .in{padding:0 16px 16px}
     <div class="grid" id="rList"></div>
   </section>
 
+  <section id="v-schedule" class="hide">
+<style>
+.wk{display:flex;align-items:center;gap:8px;margin:6px 0 14px}
+.wk b{flex:1;text-align:center;font-size:17px}
+.wk button{flex:none}
+.days{display:grid;gap:10px}
+.day{border:1px solid var(--line);border-radius:14px;padding:10px 14px;background:var(--soft)}
+.day.today{border-color:#d9b46a;box-shadow:inset 4px 0 0 #d9b46a}
+.day h3{margin:0 0 4px;font-size:15px;display:flex;justify-content:space-between}
+.day h3 span{color:var(--mute);font-weight:500;font-size:13px}
+.sh{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px dashed var(--line)}
+.sh:first-of-type{border-top:0}
+.sh .t{font-family:"Space Grotesk",sans-serif;font-weight:700;font-size:16px;min-width:104px}
+.sh .p{flex:1;font-size:16px}
+.sh .p small{display:block;color:var(--mute);font-size:12.5px}
+.sh .st{font-size:12px;color:var(--mute);border:1px solid var(--line);border-radius:99px;padding:1px 8px}
+.sh button{min-height:36px;padding:0 10px;font-size:13px}
+.day .none{color:var(--mute);font-size:14px;padding:4px 0}
+</style>
+    <h2>스케줄</h2>
+    <p class="lead">이번 주 근무표예요.<span class="adm"> 사장님만 추가·수정할 수 있어요.</span></p>
+    <div class="card adm" style="margin-bottom:14px">
+      <div class="row">
+        <select id="sStore" aria-label="매장"></select>
+        <input id="sDate" type="date" aria-label="날짜">
+        <input id="sName" placeholder="이름">
+        <input id="sStart" type="time" value="18:00" aria-label="시작">
+        <input id="sEnd" type="time" value="02:00" aria-label="끝">
+        <input id="sMemo" placeholder="메모 (오픈, 마감 등)">
+        <button class="p" id="sAdd">추가</button>
+      </div>
+    </div>
+    <div class="wk"><button class="g" id="wPrev" aria-label="지난주">◀</button><b id="wLabel"></b><button class="g" id="wNext" aria-label="다음주">▶</button></div>
+    <div class="days" id="sDays"></div>
+  </section>
+
   <section id="v-ledger" class="hide">
     <h2>매출·지출</h2>
     <p class="lead">하루 매출과 지출을 적으면 매장별로 한 달 합계가 계산돼요.</p>
@@ -291,7 +327,7 @@ const inStore=s=>store==='all'||s===store;
 const opts=sel=>Object.entries(S).map(([k,l])=>`<option value="${k}"${k===sel?' selected':''}>${l}</option>`).join('');
 
 /* routing */
-const views=['home','inventory','orders','recipes','ledger'];
+const views=['home','inventory','orders','schedule','recipes','ledger'];
 function route(){
   let v=views.includes(location.hash.slice(1))?location.hash.slice(1):'home';if(staff&&(v==='home'||v==='ledger'||v==='orders'))v='inventory';
   views.forEach(x=>$('v-'+x).classList.toggle('hide',x!==v));
@@ -467,6 +503,27 @@ $('rfSave').addEventListener('click',async()=>{
 });
 $('rfDel').addEventListener('click',e=>{if(!editR)return;if(e.target.dataset.c){db.doc('recipes/'+editR).delete().catch(fail);$('rForm').classList.add('hide')}else{e.target.dataset.c=1;e.target.textContent='정말 삭제'}});
 
+/* SCHEDULE */
+let sched=[],wOff=0;
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const DOW=['일','월','화','수','목','금','토'];
+function weekDays(){const t=new Date();const m=new Date(t.getFullYear(),t.getMonth(),t.getDate()-((t.getDay()+6)%7)+wOff*7);return [...Array(7)].map((_,i)=>new Date(m.getFullYear(),m.getMonth(),m.getDate()+i))}
+function renderSchedule(){
+  const ds=weekDays(),td=today();
+  $('wLabel').textContent=`${ds[0].getMonth()+1}/${ds[0].getDate()} ~ ${ds[6].getMonth()+1}/${ds[6].getDate()}`+(wOff===0?' (이번 주)':'');
+  $('sStore').innerHTML=opts(store==='all'?($('sStore').value||'s1'):store);
+  if(!$('sDate').value)$('sDate').value=td;
+  $('sDays').innerHTML=ds.map(d=>{const k=ymd(d);const list=sched.filter(s=>s.date===k&&inStore(s.store)).sort((a,b)=>(a.start||'').localeCompare(b.start||''));
+    return `<div class="day${k===td?' today':''}"><h3>${d.getMonth()+1}/${d.getDate()} (${DOW[d.getDay()]})${k===td?'<span>오늘</span>':''}</h3>${list.length?list.map(s=>`<div class="sh" data-id="${esc(s.id)}"><span class="t">${esc(s.start||'')}~${esc(s.end||'')}</span><span class="p">${esc(s.name)}${s.memo?`<small>${esc(s.memo)}</small>`:''}</span>${store==='all'?`<span class="st">${s.store==='s1'?'1호점':'2호점'}</span>`:''}${staff?'':'<button class="g" data-a="del">삭제</button>'}</div>`).join(''):'<div class="none">근무 없음</div>'}</div>`}).join('');
+}
+$('wPrev').addEventListener('click',()=>{wOff--;renderSchedule()});
+$('wNext').addEventListener('click',()=>{wOff++;renderSchedule()});
+$('sAdd').addEventListener('click',async()=>{
+  const name=$('sName').value.trim();if(!name||!db){say('이름을 적어주세요.');return}
+  await db.doc('schedule/'+uid()).set({store:$('sStore').value,date:$('sDate').value||today(),name,start:$('sStart').value,end:$('sEnd').value,memo:$('sMemo').value.trim(),ts:Date.now()}).then(()=>{$('sName').value='';$('sMemo').value='';say('스케줄을 넣었어요.')}).catch(fail);
+});
+$('sDays').addEventListener('click',e=>{const b=e.target.closest('button[data-a=del]');if(!b)return;const id=b.closest('[data-id]').dataset.id;if(b.dataset.c)db.doc('schedule/'+id).delete().catch(fail);else{b.dataset.c=1;b.textContent='정말 삭제'}});
+
 /* LEDGER */
 function renderLedger(){
   const m=month();const ss=store==='all'?['s1','s2']:[store];
@@ -486,7 +543,7 @@ $('lTable').addEventListener('click',e=>{const b=e.target.closest('button');if(!
 /* misc */
 let sayT;function say(m){$('status').textContent=m;clearTimeout(sayT);sayT=setTimeout(()=>{$('status').textContent=''},5000)}
 function fail(e){say('저장이 안 됐어요: '+(e?.message||e))}
-function renderAll(){renderHome();renderInv();renderOrders();renderRecipes();renderLedger();$('lStore').innerHTML=opts(store==='all'?$('lStore').value||'s1':store)}
+function renderAll(){renderHome();renderInv();renderOrders();renderSchedule();renderRecipes();renderLedger();$('lStore').innerHTML=opts(store==='all'?$('lStore').value||'s1':store)}
 
 /* server (Google Apps Script) */
 const API_DEFAULT='';
@@ -496,8 +553,8 @@ async function call(action,extra){
   const r=await fetch(API,{method:'POST',body:JSON.stringify(Object.assign({pin,action},extra||{}))});
   const j=await r.json();if(!j.ok)throw new Error(j.error||'서버 오류');return j;
 }
-const COLS={inventory:a=>inv=a,orders:a=>orders=a,recipes:a=>recipes=a,ledger:a=>ledger=a};
-const listOf={inventory:()=>inv,orders:()=>orders,recipes:()=>recipes,ledger:()=>ledger};
+const COLS={inventory:a=>inv=a,orders:a=>orders=a,recipes:a=>recipes=a,ledger:a=>ledger=a,schedule:a=>sched=a};
+const listOf={inventory:()=>inv,orders:()=>orders,recipes:()=>recipes,ledger:()=>ledger,schedule:()=>sched};
 function apply(c,id,d){
   if(c==='catalog'){cat=d?.items||[];drawCat();return}
   const a=listOf[c]().filter(x=>x.id!==id);if(d)a.push({...d,id});COLS[c](a);renderAll();
@@ -508,7 +565,7 @@ db={doc:p=>{const[c,id]=p.split('/');return{
 function drawCat(){$('catList').innerHTML=cat.map(c=>`<option value="${esc(c.n)}">${esc(c.ml)}ml · ${won(c.p)}원</option>`).join('')}
 async function load(){
   const j=await call('all');
-  cat=j.catalog||[];inv=j.inventory||[];orders=j.orders||[];recipes=j.recipes||[];ledger=j.ledger||[];
+  cat=j.catalog||[];inv=j.inventory||[];orders=j.orders||[];recipes=j.recipes||[];ledger=j.ledger||[];sched=j.schedule||[];
   drawCat();renderAll();
   if(!cat.length&&!recipes.length&&j.role==='owner')$('seedBox').classList.remove('hide');
 }
@@ -524,7 +581,7 @@ $('loginForm').addEventListener('submit',async e=>{
     $('login').classList.add('hide');$('pinIn').value='';$('loginMsg').textContent='';setRole(j.role,j.store);await load();
   }catch(err){$('loginMsg').textContent=API?'들어갈 수 없어요: '+err.message:'서버 주소를 넣어주세요.'}
 });
-$('logout').addEventListener('click',()=>{pin='';try{localStorage.removeItem('hb-pin')}catch(_){}inv=[];orders=[];recipes=[];ledger=[];cat=[];renderAll();$('login').classList.remove('hide')});
+$('logout').addEventListener('click',()=>{pin='';try{localStorage.removeItem('hb-pin')}catch(_){}inv=[];orders=[];recipes=[];ledger=[];sched=[];cat=[];renderAll();$('login').classList.remove('hide')});
 $('seedBtn').addEventListener('click',async()=>{
   $('seedBtn').disabled=true;try{await call('seed');$('seedBox').classList.add('hide');await load();say('금액표·레시피·2호점 첫 발주를 넣었어요.')}catch(e){fail(e);$('seedBtn').disabled=false}
 });
