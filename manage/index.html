@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>해방 매장 관리</title>
+<meta name="description" content="두 매장의 주류 재고, 발주, 칵테일 레시피, 매출과 지출을 한곳에서 관리하는 바 운영 앱. 매장을 바꿔 가며 재고를 더하고 빼고, 금액표 단가로 발주서를 만들어 합계를 계산하고, 입고 처리하면 재고에 반영된다. 부족한 재고를 발주서에 한 번에 담고, 술마다 들어가는 메뉴를 보여준다. 흑백 바탕에 민트 포인트의 업무용 대시보드.">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0d0d0d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="해방 관리">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d0d0d);--ink:light-dark(#0d0d0d,#f2f2f2);--mute:light-dark(#666,#9a9a9a);--line:light-dark(#e2e2e2,#2a2a2a);--soft:light-dark(#f5f5f5,#171717);--mint:#b8f5d0;--mintInk:light-dark(#0d0d0d,#b8f5d0);--red:light-dark(#d4002a,#ff6b81)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Pretendard Variable",Pretendard,system-ui,sans-serif;overflow-x:clip}
+.num,h1,.big{font-family:"Space Grotesk","Pretendard Variable",sans-serif;font-variant-numeric:tabular-nums}
+pre,.scroll{overflow-x:auto}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--ink);background:var(--bg);padding:0 14px;font-weight:600}
+button.p{background:var(--ink);color:var(--bg)}button.g{border-color:var(--line)}
+input,select,textarea{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:8px 10px;width:100%}
+:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--ink);color:var(--bg)}
+.top{max-width:1240px;margin:0 auto;padding:18px 16px 0;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+h1{margin:0;font-size:clamp(28px,4vw,40px);line-height:1.05}
+h1 span{color:var(--mint)}
+.stores{display:flex;gap:6px;flex-wrap:wrap}
+.stores button{border-color:#555;background:transparent;color:inherit}
+.stores button[aria-pressed=true]{background:var(--mint);color:#0d0d0d;border-color:var(--mint)}
+nav{max-width:1240px;margin:0 auto;padding:12px 16px 0;display:flex;gap:4px;overflow-x:auto}
+nav a{flex:none;color:inherit;text-decoration:none;padding:10px 14px;border-radius:10px 10px 0 0;font-weight:600;opacity:.7}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink);opacity:1}
+main{max-width:1240px;margin:0 auto;padding:24px 16px 64px}
+#status{font-size:14px;color:var(--mute);margin:0 0 12px}
+.staff nav a[href="#home"],.staff nav a[href="#ledger"]{display:none!important}
+</style>
+<header>
+  <div class="top">
+    <h1>해방 <span>매장 관리</span></h1>
+    <div class="row" style="flex:0 1 auto;gap:8px"><div class="stores" id="stores"></div><button id="logout" style="border-color:#555;background:transparent;color:inherit"><span id="who"></span> · 나가기</button></div>
+  </div>
+  <nav id="nav">
+    <a href="#home">홈</a><a href="#inventory">재고</a><a href="#orders">발주</a><a href="#recipes">레시피</a><a href="#ledger">매출·지출</a>
+  </nav>
+</header>
+<style>
+h2{font-size:26px;line-height:1.15;margin:0 0 6px}
+.lead{color:var(--mute);margin:0 0 18px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.card{border:1px solid var(--line);border-radius:14px;padding:16px}
+.card.m{background:var(--mint);color:#0d0d0d;border-color:var(--mint)}
+.k{font-size:14px;color:inherit;opacity:.75}
+.big{font-size:clamp(28px,4vw,40px);font-weight:700;line-height:1.1}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row>*{flex:1 1 140px}
+.row>button{flex:0 0 auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-size:13px;color:var(--mute);font-weight:600;border-bottom:2px solid var(--ink);padding:8px 6px}
+td{border-bottom:1px solid var(--line);padding:8px 6px;vertical-align:middle}
+td.r,th.r{text-align:right}
+.low td{background:color-mix(in srgb,var(--red) 10%,transparent)}
+.tag{display:inline-block;font-size:13px;padding:2px 8px;border-radius:99px;border:1px solid var(--line);white-space:nowrap}
+.tag.red{border-color:var(--red);color:var(--red)}.tag.m{background:var(--mint);color:#0d0d0d;border-color:var(--mint)}
+.qty{display:flex;gap:6px;align-items:center;justify-content:flex-end}
+.qty button{width:44px;padding:0}
+.qty input{width:70px;text-align:center}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 16px}
+.chips button{border-color:var(--line);font-weight:500}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.rc{border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.rc h3{margin:0;font-size:18px}
+.rc p{margin:6px 0 0;font-size:15px}
+.meta{font-size:13px;color:var(--mute)}
+.sec{margin-top:28px}
+.bar{height:14px;background:var(--soft);border-radius:7px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ink)}
+.bar.m i{background:var(--mint)}
+.empty{padding:20px;border:1px dashed var(--line);border-radius:14px;color:var(--mute);text-align:center}
+details.o{border:1px solid var(--line);border-radius:14px;margin-bottom:10px}
+details.o summary{cursor:pointer;padding:14px 16px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;list-style:none}
+details.o summary::-webkit-details-marker{display:none}
+details.o .in{padding:0 16px 16px}
+.tot{display:flex;flex-wrap:wrap;gap:6px 20px;justify-content:flex-end;padding:12px 0;font-size:15px}
+.tot b{font-size:20px}
+.hide{display:none!important}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute);font-size:13px}.stack td:empty{display:none}.stack .qty{justify-content:flex-start}}
+</style>
+<div id="login" class="hide">
+  <form id="loginForm">
+    <h1 style="font-size:34px">해방 <span>매장 관리</span></h1>
+    <p>비밀번호를 넣어주세요. 사장님 비밀번호면 매출·지출까지, 직원 비밀번호면 재고·발주·레시피만 보여요.</p>
+    <label id="apiRow">서버 주소<input id="apiIn" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off"></label>
+    <label>비밀번호<input id="pinIn" type="password" inputmode="numeric" autocomplete="current-password" required></label>
+    <button class="p" style="width:100%;margin-top:10px">들어가기</button>
+    <p id="loginMsg" aria-live="polite"></p>
+  </form>
+</div>
+<style>
+#login{position:fixed;inset:0;z-index:20;background:var(--ink);color:var(--bg);display:grid;place-items:center;padding:20px}
+#login form{width:min(100%,380px)}#login h1 span{color:var(--mint)}#login p{opacity:.8}
+#login label{display:block;margin-top:12px;font-size:14px}#login input{margin-top:4px;background:var(--bg);color:var(--ink)}
+#login button.p{background:var(--mint);color:#0d0d0d;border-color:var(--mint)}
+#loginMsg{color:var(--mint);min-height:1.5em}
+</style>
+<main>
+  <p id="status">불러오는 중…</p>
+  <div id="seedBox" class="card hide" style="margin-bottom:16px"><b>처음 쓰시는 거면</b> 금액표 226개, 레시피 79개, 2호점 첫 발주를 한 번에 넣을 수 있어요. <button class="p" id="seedBtn">처음 데이터 넣기</button></div>
+
+  <section id="v-home">
+    <h2 id="homeTitle">이번 달 한눈에</h2>
+    <p class="lead" id="homeLead"></p>
+    <div class="grid" id="homeCards"></div>
+    <div class="sec grid" id="homeLists"></div>
+  </section>
+
+  <section id="v-inventory" class="hide">
+    <h2>주류 재고</h2>
+    <p class="lead">매장별로 병 수를 관리해요. 최소 수량 이하면 빨간색으로 표시돼요.</p>
+    <div class="row">
+      <input id="invAdd" list="catList" placeholder="품목 추가 (금액표에서 검색)">
+      <input id="invAddQty" type="number" min="0" value="1" style="flex:0 0 90px" aria-label="수량">
+      <button class="p" id="invAddBtn">추가</button>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <input id="invSearch" placeholder="재고에서 찾기">
+      <label class="row" style="flex:0 0 auto;gap:6px"><input type="checkbox" id="invLowOnly" style="width:22px;min-height:22px"> 부족한 것만</label>
+    </div>
+    <div class="sec scroll" id="invTable"></div>
+  </section>
+
+  <section id="v-orders" class="hide">
+    <h2>발주</h2>
+    <p class="lead">금액표 단가로 발주서를 만들고, 물건이 오면 입고 처리하면 재고에 바로 더해져요.</p>
+    <div class="card" id="draft">
+      <div class="row">
+        <select id="dStore" aria-label="매장"></select>
+        <input id="dDate" type="date" aria-label="날짜">
+        <input id="dMemo" placeholder="메모 (거래처 등)">
+      </div>
+      <div class="row" style="margin-top:8px">
+        <input id="dItem" list="catList" placeholder="품목 검색해서 추가">
+        <input id="dQty" type="number" min="1" value="1" style="flex:0 0 90px" aria-label="수량">
+        <button id="dAdd">담기</button>
+      </div>
+      <div class="scroll" id="dTable" style="margin-top:12px"></div>
+      <div class="tot" id="dTot"></div>
+      <div class="row" style="justify-content:flex-end">
+        <button class="g" id="dLow">부족한 재고 담기</button>
+        <button class="g" id="dClear">비우기</button>
+        <button class="p" id="dSave">발주서 저장</button>
+      </div>
+    </div>
+    <div class="sec">
+      <h2 style="font-size:20px">발주 기록</h2>
+      <div id="orderList"></div>
+    </div>
+  </section>
+
+  <section id="v-recipes" class="hide">
+    <h2>칵테일 레시피</h2>
+    <p class="lead">두 매장이 같이 보는 레시피예요. 눌러서 고칠 수 있어요.</p>
+    <div class="row">
+      <input id="rSearch" placeholder="이름이나 재료로 찾기 (예: 버팔로)">
+      <button class="p" id="rNew">레시피 추가</button>
+    </div>
+    <div class="chips" id="rChips"></div>
+    <div class="card hide" id="rForm" style="margin-bottom:16px">
+      <div class="row">
+        <input id="rfN" placeholder="이름">
+        <input id="rfGlass" placeholder="잔 (온더락, 롱잔…)">
+        <input id="rfAbv" placeholder="도수 (예: 20%)" style="flex:0 0 120px">
+        <input id="rfG" list="grpList" placeholder="분류">
+      </div>
+      <textarea id="rfB" rows="3" placeholder="재료와 만드는 법" style="margin-top:8px"></textarea>
+      <div class="row" style="justify-content:flex-end;margin-top:8px">
+        <button class="g" id="rfDel">삭제</button>
+        <button class="g" id="rfCancel">취소</button>
+        <button class="p" id="rfSave">저장</button>
+      </div>
+    </div>
+    <div class="grid" id="rList"></div>
+  </section>
+
+  <section id="v-ledger" class="hide">
+    <h2>매출·지출</h2>
+    <p class="lead">하루 매출과 지출을 적으면 매장별로 한 달 합계가 계산돼요.</p>
+    <div class="card">
+      <div class="row">
+        <input id="lDate" type="date" aria-label="날짜">
+        <select id="lStore" aria-label="매장"></select>
+        <select id="lType" aria-label="구분"><option>매출</option><option>지출</option></select>
+        <input id="lCat" list="lCats" placeholder="항목 (카드, 현금, 주류, 월세…)">
+        <input id="lAmt" type="number" inputmode="numeric" placeholder="금액">
+        <input id="lMemo" placeholder="메모">
+        <button class="p" id="lAdd">기록</button>
+      </div>
+    </div>
+    <div class="row sec" style="justify-content:space-between">
+      <input id="lMonth" type="month" style="flex:0 0 200px" aria-label="월">
+    </div>
+    <div class="grid" id="lSum" style="margin-top:12px"></div>
+    <div class="sec scroll" id="lTable"></div>
+  </section>
+</main>
+<datalist id="catList"></datalist>
+<datalist id="grpList"></datalist>
+<datalist id="lCats"><option>카드</option><option>현금</option><option>계좌이체</option><option>주류</option><option>부재료</option><option>월세</option><option>인건비</option><option>공과금</option><option>기타</option></datalist>
+
+<script>
+{
+const S={s1:'1호점 신중동',s2:'2호점 구월동'};
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const won=n=>(Math.round(+n||0)).toLocaleString('ko-KR');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const hash=s=>{let x=5381;for(const c of s)x=(x*33+c.codePointAt(0))>>>0;return x.toString(36)};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const sup=p=>Math.round(p/1.1);
+
+let store='all';try{store=localStorage.getItem('hb-store')||'all'}catch(e){}
+let db,cat=[],inv=[],orders=[],recipes=[],ledger=[],rGroup='전체',editR=null;
+let staff=false;
+let draft={store:'s2',date:today(),memo:'',items:[]};
+
+/* store switch */
+function drawStores(){
+  $('stores').innerHTML=[['all','전체'],['s1','1호점'],['s2','2호점']].map(([k,l])=>`<button data-s="${k}" aria-pressed="${store===k}">${l}</button>`).join('');
+}
+$('stores').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;store=b.dataset.s;try{localStorage.setItem('hb-store',store)}catch(_){}drawStores();renderAll()});
+const inStore=s=>store==='all'||s===store;
+const opts=sel=>Object.entries(S).map(([k,l])=>`<option value="${k}"${k===sel?' selected':''}>${l}</option>`).join('');
+
+/* routing */
+const views=['home','inventory','orders','recipes','ledger'];
+function route(){
+  let v=views.includes(location.hash.slice(1))?location.hash.slice(1):'home';if(staff&&(v==='home'||v==='ledger'))v='inventory';
+  views.forEach(x=>$('v-'+x).classList.toggle('hide',x!==v));
+  document.querySelectorAll('#nav a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+v?'page':'false'));
+}
+addEventListener('hashchange',route);
+
+const findCat=name=>cat.find(c=>c.n===name.trim());
+const month=()=>$('lMonth').value||today().slice(0,7);
+
+/* HOME */
+function renderHome(){
+  const m=today().slice(0,7);
+  const ss=store==='all'?['s1','s2']:[store];
+  $('homeTitle').textContent=(store==='all'?'두 매장':S[store])+' · '+m.replace('-','년 ')+'월';
+  const sum=(s,t)=>ledger.filter(l=>l.store===s&&l.type===t&&(l.date||'').startsWith(m)).reduce((a,l)=>a+(+l.amt||0),0);
+  const lowOf=s=>inv.filter(i=>i.store===s&&(+i.qty||0)<=(+i.min||0));
+  let cards='';
+  for(const s of ss){
+    const sales=sum(s,'매출'),cost=sum(s,'지출');
+    cards+=`<div class="card m"><div class="k">${S[s]} 이번 달 매출</div><div class="big">${won(sales)}원</div><div class="k" style="margin-top:6px">지출 ${won(cost)}원 · 남은 돈 <b>${won(sales-cost)}원</b></div></div>`;
+    const low=lowOf(s).length,cnt=inv.filter(i=>i.store===s).length;
+    cards+=`<div class="card"><div class="k">${S[s]} 재고</div><div class="big">${cnt}<span style="font-size:18px"> 품목</span></div><div style="margin-top:6px">${low?`<span class="tag red">부족 ${low}개</span>`:'<span class="tag">부족한 것 없음</span>'}</div></div>`;
+  }
+  $('homeCards').innerHTML=cards;
+  const pending=orders.filter(o=>inStore(o.store)&&o.status!=='입고완료');
+  $('homeLead').textContent=pending.length?`입고 안 된 발주 ${pending.length}건, 합계 ${won(pending.reduce((a,o)=>a+orderTotal(o),0))}원`:'입고 안 된 발주가 없어요.';
+  let lists='';
+  for(const s of ss){
+    const low=lowOf(s).sort((a,b)=>(a.qty-a.min)-(b.qty-b.min)).slice(0,8);
+    lists+=`<div class="card"><b>${S[s]} 채워야 할 술</b>${low.length?`<table style="margin-top:8px"><tbody>${low.map(i=>`<tr><td>${esc(i.name)}</td><td class="r num">${+i.qty||0} / 최소 ${+i.min||0}</td></tr>`).join('')}</tbody></table>`:'<p class="meta">최소 수량 아래로 내려간 술이 없어요.</p>'}</div>`;
+  }
+  $('homeLists').innerHTML=lists;
+}
+
+/* INVENTORY */
+function renderInv(){
+  const q=$('invSearch').value.trim(),low=$('invLowOnly').checked;
+  let rows=inv.filter(i=>inStore(i.store)&&(!q||i.name.includes(q))&&(!low||(+i.qty||0)<=(+i.min||0)));
+  rows.sort((a,b)=>a.store.localeCompare(b.store)||a.name.localeCompare(b.name,'ko'));
+  if(!rows.length){$('invTable').innerHTML=`<div class="empty">${inv.length?'조건에 맞는 재고가 없어요.':'아직 재고가 없어요. 위에서 품목을 추가하거나, 발주에서 입고 처리하면 채워져요.'}</div>`;return}
+  $('invTable').innerHTML=`<table class="stack"><thead><tr>${store==='all'?'<th>매장</th>':''}<th>품목</th><th class="r">수량</th><th class="r">최소</th><th></th></tr></thead><tbody>${rows.map(i=>`<tr class="${(+i.qty||0)<=(+i.min||0)?'low':''}" data-id="${esc(i.id)}">${store==='all'?`<td>${S[i.store]}</td>`:''}<td><b>${esc(i.name)}</b>${i.ml?` <span class="meta">${esc(i.ml)}ml</span>`:''}${(m=>m.length?`<div class="meta" title="${esc(m.join(', '))}">메뉴 ${m.length}개: ${esc(m.slice(0,4).join(', '))}${m.length>4?' 외':''}</div>`:'')(menusFor(i.name))}</td><td><div class="qty"><button data-a="-" aria-label="하나 빼기">−</button><input class="num" data-f="qty" type="number" value="${+i.qty||0}" aria-label="수량"><button data-a="+" aria-label="하나 더하기">+</button></div></td><td><div class="qty"><input class="num" data-f="min" type="number" value="${+i.min||0}" aria-label="최소 수량"></div></td><td class="r"><button class="g" data-a="del">삭제</button></td></tr>`).join('')}</tbody></table>`;
+}
+async function setInv(id,patch){const cur=inv.find(i=>i.id===id);if(!cur||!db)return;const next={...cur,...patch};delete next.id;await db.doc('inventory/'+id).set(next).catch(fail)}
+async function addInv(s,name,qty,ml){
+  name=name.trim();if(!name)return;const id=s+'_'+hash(name);const cur=inv.find(i=>i.id===id);
+  const c=findCat(name);
+  if(cur)return setInv(id,{qty:(+cur.qty||0)+qty});
+  await db.doc('inventory/'+id).set({store:s,name,qty,min:1,ml:ml||c?.ml||''}).catch(fail);
+}
+$('invAddBtn').addEventListener('click',()=>{
+  const s=store==='all'?null:store;if(!s){say('재고를 추가할 매장을 위에서 1호점이나 2호점으로 골라주세요.');return}
+  addInv(s,$('invAdd').value,+$('invAddQty').value||0);$('invAdd').value='';$('invAddQty').value=1;
+});
+$('invSearch').addEventListener('input',renderInv);$('invLowOnly').addEventListener('change',renderInv);
+$('invTable').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const id=b.closest('tr').dataset.id;const cur=inv.find(i=>i.id===id);if(!cur)return;
+  if(b.dataset.a==='+')setInv(id,{qty:(+cur.qty||0)+1});
+  if(b.dataset.a==='-')setInv(id,{qty:Math.max(0,(+cur.qty||0)-1)});
+  if(b.dataset.a==='del'){if(b.dataset.c){db.doc('inventory/'+id).delete().catch(fail)}else{b.dataset.c=1;b.textContent='정말 삭제';b.classList.remove('g')}}
+});
+$('invTable').addEventListener('change',e=>{const f=e.target.dataset.f;if(!f)return;setInv(e.target.closest('tr').dataset.id,{[f]:Math.max(0,+e.target.value||0)})});
+
+/* liquor ↔ recipe link */
+const LINK=[[/캄보.*보드카|캄보\(보드카|보드카/,/보드카|보럼진/],[/캄보.*럼|캄보\(럼|바카디|하우스픽 ?럼/,/(?<!151\s?)럼(?!진)|보럼진/],[/캄보.*진|캄보\(진|하우스픽 ?진/,/보럼진|(?<![가-힣])진 /],[/고든/,/고든진/],[/버팔로/,/버팔로/],[/조니블랙|조니 ?블랙/,/블랙라벨/],[/디사론노/,/디산로노|디사론노/],[/깔루아/,/깔루아/],[/피치트리/,/피치트리/],[/블루큐라소/,/블루 ?큐라소(?! 시럽)/],[/미도리/,/미도리/],[/말리부/,/말리부/],[/카시스/,/카시스/],[/호세꾸엘보|호세/,/호세|데킬라/],[/헤네시/,/헤네시/],[/잭다니엘애플/,/잭애플/],[/잭다니엘(?!애플|허니)/,/잭다니엘/],[/짐빔/,/짐빔/],[/와일드터키/,/와일드 ?터키/],[/캄파리/,/캄파리/],[/마티니로소|로쏘|로소/,/로쏘/],[/마티니드라이/,/엑스트라 드라이/],[/그랑마니에르/,/그랑 ?마[니르]+에/],[/트리플섹/,/트리플 ?섹/],[/코인트로/,/코인트로/],[/베일리스/,/베일리스/],[/151/,/151/],[/앙고스투라아로마틱/,/앙고라 ?비터/],[/바나나/,/바나나/],[/메론|멜론/,/멜론/],[/제임슨/,/제임슨/],[/기네스/,/기네스/],[/가쿠빈|산토리/,/산토리/],[/복분자/,/복분자/]];
+const menusFor=name=>{const l=LINK.find(([a])=>a.test(name.replace(/\s/g,'').replace(/캄보(럼|보드카|진)/,m=>m)));if(!l)return[];return recipes.filter(r=>l[1].test(' '+r.b+' ')).map(r=>r.n)};
+
+/* ORDERS */
+const orderTotal=o=>(o.items||[]).reduce((a,i)=>a+(+i.p||0)*(+i.q||0),0);
+const totals=items=>{let s=0,v=0,t=0,q=0;for(const i of items){const u=sup(i.p);s+=u*i.q;v+=(i.p-u)*i.q;t+=i.p*i.q;q+=+i.q}return{s,v,t,q}};
+function itemTable(items,edit){
+  return `<table class="stack"><thead><tr><th>품목</th><th class="r">단가</th><th class="r">수량</th><th class="r">합계</th>${edit?'<th></th>':''}</tr></thead><tbody>${items.map((i,k)=>`<tr data-k="${k}"><td>${esc(i.n)}${i.ml?` <span class="meta">${esc(i.ml)}ml</span>`:''}</td><td class="r num">${won(i.p)}</td><td class="r">${edit?`<div class="qty"><button data-a="-" aria-label="하나 빼기">−</button><input class="num" type="number" min="0" value="${+i.q}" aria-label="수량"><button data-a="+" aria-label="하나 더하기">+</button></div>`:`<span class="num">${+i.q}</span>`}</td><td class="r num"><b>${won(i.p*i.q)}</b></td>${edit?'<td class="r"><button class="g" data-a="x">빼기</button></td>':''}</tr>`).join('')}</tbody></table>`;
+}
+const totHtml=items=>{const x=totals(items);return `<span>${items.length}종 ${x.q}병</span><span>공급가 <span class="num">${won(x.s)}</span></span><span>세액 <span class="num">${won(x.v)}</span></span><span>합계 <b class="num">${won(x.t)}원</b></span>`};
+function renderDraft(){
+  $('dStore').innerHTML=opts(draft.store);$('dDate').value=draft.date;$('dMemo').value=draft.memo;
+  $('dTable').innerHTML=draft.items.length?itemTable(draft.items,true):'<div class="empty">품목을 검색해서 담아주세요.</div>';
+  $('dTot').innerHTML=draft.items.length?totHtml(draft.items):'';
+}
+$('dAdd').addEventListener('click',()=>{
+  const name=$('dItem').value.trim();if(!name)return;const c=findCat(name);const q=Math.max(1,+$('dQty').value||1);
+  if(!c){say('금액표에 없는 품목이에요. 목록에서 골라주세요.');return}
+  const ex=draft.items.find(i=>i.n===c.n);if(ex)ex.q+=q;else draft.items.push({n:c.n,ml:c.ml,p:c.p,q});
+  $('dItem').value='';$('dQty').value=1;renderDraft();
+});
+$('dItem').addEventListener('keydown',e=>{if(e.key==='Enter')$('dAdd').click()});
+$('dStore').addEventListener('change',e=>{draft.store=e.target.value;renderDraft()});
+$('dDate').addEventListener('change',e=>{draft.date=e.target.value});
+$('dMemo').addEventListener('input',e=>{draft.memo=e.target.value});
+$('dTable').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=+b.closest('tr').dataset.k,i=draft.items[k];
+  if(b.dataset.a==='+')i.q++;if(b.dataset.a==='-')i.q=Math.max(1,i.q-1);if(b.dataset.a==='x')draft.items.splice(k,1);renderDraft()});
+$('dTable').addEventListener('change',e=>{if(e.target.tagName!=='INPUT')return;const k=+e.target.closest('tr').dataset.k;draft.items[k].q=Math.max(1,+e.target.value||1);renderDraft()});
+$('dLow').addEventListener('click',()=>{
+  const low=inv.filter(i=>i.store===draft.store&&(+i.qty||0)<=(+i.min||0));
+  if(!low.length){say(S[draft.store]+'에 최소 수량 아래로 내려간 재고가 없어요.');return}
+  const miss=[];let n=0;
+  for(const i of low){const c=findCat(i.name);if(!c){miss.push(i.name);continue}const q=Math.max(1,(+i.min||0)+1-(+i.qty||0));const ex=draft.items.find(x=>x.n===c.n);if(ex)ex.q=Math.max(ex.q,q);else draft.items.push({n:c.n,ml:c.ml,p:c.p,q});n++}
+  renderDraft();say(`부족한 재고 ${n}개를 담았어요.`+(miss.length?` 금액표에 없는 것: ${miss.join(', ')}`:''));
+});
+$('dClear').addEventListener('click',()=>{draft={store:draft.store,date:today(),memo:'',items:[]};renderDraft()});
+$('dSave').addEventListener('click',async()=>{
+  if(!draft.items.length||!db)return;const id=draft.id||uid();
+  await db.doc('orders/'+id).set({store:draft.store,date:draft.date,memo:draft.memo,items:draft.items,status:draft.status||'발주 전',ts:Date.now()}).then(()=>{say('발주서를 저장했어요.');draft={store:draft.store,date:today(),memo:'',items:[]};renderDraft()}).catch(fail);
+});
+function renderOrders(){
+  const list=orders.filter(o=>inStore(o.store)).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.ts||0)-(a.ts||0));
+  if(!list.length){$('orderList').innerHTML='<div class="empty">저장된 발주서가 없어요.</div>';return}
+  $('orderList').innerHTML=list.map(o=>{const tag=o.status==='입고완료'?'m':o.status==='발주완료'?'':'red';return `<details class="o" data-id="${esc(o.id)}"><summary><span class="tag ${tag}">${esc(o.status)}</span><b>${S[o.store]||''}</b><span class="meta">${esc(o.date)}</span><span class="meta">${esc(o.memo||'')}</span><span style="margin-left:auto" class="num"><b>${won(orderTotal(o))}원</b></span></summary><div class="in"><div class="scroll">${itemTable(o.items||[],false)}</div><div class="tot">${totHtml(o.items||[])}</div><div class="row" style="justify-content:flex-end">
+  <button class="g" data-a="del">삭제</button><button class="g" data-a="edit">불러와서 고치기</button>${o.status==='발주 전'?'<button data-a="sent">발주 완료로 표시</button>':''}${o.status!=='입고완료'?'<button class="p" data-a="in">입고 처리 → 재고에 더하기</button>':''}</div></div></details>`}).join('');
+}
+$('orderList').addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;const id=b.closest('details').dataset.id;const o=orders.find(x=>x.id===id);if(!o)return;
+  const {id:_,...rest}=o;
+  if(b.dataset.a==='sent')db.doc('orders/'+id).set({...rest,status:'발주완료'}).catch(fail);
+  if(b.dataset.a==='in'){b.disabled=true;for(const i of o.items||[])await addInv(o.store,i.n,+i.q||0,i.ml);await db.doc('orders/'+id).set({...rest,status:'입고완료'}).catch(fail);say(`${S[o.store]} 재고에 ${(o.items||[]).length}개 품목을 더했어요.`)}
+  if(b.dataset.a==='edit'){draft={id,store:o.store,date:o.date,memo:o.memo||'',status:o.status,items:(o.items||[]).map(i=>({...i}))};renderDraft();$('draft').scrollIntoView({behavior:'smooth'})}
+  if(b.dataset.a==='del'){if(b.dataset.c)db.doc('orders/'+id).delete().catch(fail);else{b.dataset.c=1;b.textContent='정말 삭제'}}
+});
+
+/* RECIPES */
+function renderRecipes(){
+  const groups=['전체',...new Set(recipes.slice().sort((a,b)=>(a.o??999)-(b.o??999)).map(r=>r.g||'기타'))];
+  $('rChips').innerHTML=groups.map(g=>`<button data-g="${esc(g)}" aria-pressed="${g===rGroup}">${esc(g)}</button>`).join('');
+  $('grpList').innerHTML=groups.slice(1).map(g=>`<option value="${esc(g)}">`).join('');
+  const q=$('rSearch').value.trim();
+  const list=recipes.filter(r=>(rGroup==='전체'||r.g===rGroup)&&(!q||(r.n+' '+r.b+' '+(r.glass||'')).includes(q))).sort((a,b)=>(a.o??999)-(b.o??999));
+  $('rList').innerHTML=list.length?list.map(r=>`<div class="rc" data-id="${esc(r.id)}" role="button" tabindex="0"><div class="row" style="justify-content:space-between;gap:6px"><h3 style="flex:1 1 auto">${esc(r.n)}</h3>${r.abv?`<span class="tag m">${esc(r.abv)}</span>`:''}</div><div class="meta">${esc(r.g||'')}${r.glass?' · '+esc(r.glass):''}</div><p>${esc(r.b)}</p></div>`).join(''):'<div class="empty">찾는 레시피가 없어요.</div>';
+}
+$('rChips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;rGroup=b.dataset.g;renderRecipes()});
+$('rSearch').addEventListener('input',renderRecipes);
+function openR(r){editR=r?.id||null;$('rForm').classList.remove('hide');$('rfN').value=r?.n||'';$('rfGlass').value=r?.glass||'';$('rfAbv').value=r?.abv||'';$('rfG').value=r?.g||(rGroup!=='전체'?rGroup:'');$('rfB').value=r?.b||'';$('rfDel').classList.toggle('hide',!r);$('rfDel').textContent='삭제';delete $('rfDel').dataset.c;$('rForm').scrollIntoView({behavior:'smooth',block:'center'});$('rfN').focus()}
+$('rNew').addEventListener('click',()=>openR(null));
+$('rList').addEventListener('click',e=>{const c=e.target.closest('.rc');if(c)openR(recipes.find(r=>r.id===c.dataset.id))});
+$('rList').addEventListener('keydown',e=>{if(e.key==='Enter'){const c=e.target.closest('.rc');if(c)openR(recipes.find(r=>r.id===c.dataset.id))}});
+$('rfCancel').addEventListener('click',()=>$('rForm').classList.add('hide'));
+$('rfSave').addEventListener('click',async()=>{
+  const n=$('rfN').value.trim();if(!n||!db)return;const id=editR||uid();const old=recipes.find(r=>r.id===id);
+  await db.doc('recipes/'+id).set({n,glass:$('rfGlass').value.trim(),abv:$('rfAbv').value.trim(),g:$('rfG').value.trim()||'기타',b:$('rfB').value.trim(),o:old?.o??(recipes.length+100)}).catch(fail);
+  $('rForm').classList.add('hide');
+});
+$('rfDel').addEventListener('click',e=>{if(!editR)return;if(e.target.dataset.c){db.doc('recipes/'+editR).delete().catch(fail);$('rForm').classList.add('hide')}else{e.target.dataset.c=1;e.target.textContent='정말 삭제'}});
+
+/* LEDGER */
+function renderLedger(){
+  const m=month();const ss=store==='all'?['s1','s2']:[store];
+  const rows=ledger.filter(l=>inStore(l.store)&&(l.date||'').startsWith(m)).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.ts||0)-(a.ts||0));
+  const tot=(s,t)=>rows.filter(l=>l.store===s&&l.type===t).reduce((a,l)=>a+(+l.amt||0),0);
+  const max=Math.max(1,...ss.flatMap(s=>[tot(s,'매출'),tot(s,'지출')]));
+  $('lSum').innerHTML=ss.map(s=>{const a=tot(s,'매출'),b=tot(s,'지출');return `<div class="card"><b>${S[s]}</b><div class="row" style="margin-top:10px;gap:10px"><span style="flex:0 0 40px" class="meta">매출</span><div class="bar m" style="flex:1"><i style="width:${a/max*100}%"></i></div><span class="num" style="flex:0 0 auto"><b>${won(a)}</b></span></div><div class="row" style="margin-top:6px;gap:10px"><span style="flex:0 0 40px" class="meta">지출</span><div class="bar" style="flex:1"><i style="width:${b/max*100}%"></i></div><span class="num" style="flex:0 0 auto">${won(b)}</span></div><div class="big" style="margin-top:10px;font-size:26px">${won(a-b)}원 <span class="meta" style="font-family:inherit">남은 돈</span></div></div>`}).join('');
+  $('lTable').innerHTML=rows.length?`<table class="stack"><thead><tr><th>날짜</th><th>매장</th><th>구분</th><th>항목</th><th class="r">금액</th><th>메모</th><th></th></tr></thead><tbody>${rows.map(l=>`<tr data-id="${esc(l.id)}"><td class="num">${esc(l.date)}</td><td>${S[l.store]||''}</td><td><span class="tag ${l.type==='매출'?'m':''}">${esc(l.type)}</span></td><td>${esc(l.cat)}</td><td class="r num"><b>${won(l.amt)}</b></td><td>${esc(l.memo)}</td><td class="r"><button class="g" data-a="del">삭제</button></td></tr>`).join('')}</tbody></table>`:'<div class="empty">이 달에 적은 기록이 없어요.</div>';
+}
+$('lAdd').addEventListener('click',async()=>{
+  const amt=+$('lAmt').value;if(!amt||!db){say('금액을 적어주세요.');return}
+  await db.doc('ledger/'+uid()).set({date:$('lDate').value||today(),store:$('lStore').value,type:$('lType').value,cat:$('lCat').value.trim(),amt,memo:$('lMemo').value.trim(),ts:Date.now()}).then(()=>{$('lAmt').value='';$('lMemo').value='';$('lCat').value=''}).catch(fail);
+});
+$('lMonth').addEventListener('change',renderLedger);
+$('lTable').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const id=b.closest('tr').dataset.id;if(b.dataset.c)db.doc('ledger/'+id).delete().catch(fail);else{b.dataset.c=1;b.textContent='정말 삭제'}});
+
+/* misc */
+let sayT;function say(m){$('status').textContent=m;clearTimeout(sayT);sayT=setTimeout(()=>{$('status').textContent=''},5000)}
+function fail(e){say('저장이 안 됐어요: '+(e?.message||e))}
+function renderAll(){renderHome();renderInv();renderOrders();renderRecipes();renderLedger();$('lStore').innerHTML=opts(store==='all'?$('lStore').value||'s1':store)}
+
+/* server (Google Apps Script) */
+const API_DEFAULT='';
+let API='',pin='';try{API=localStorage.getItem('hb-api')||API_DEFAULT;pin=localStorage.getItem('hb-pin')||''}catch(e){API=API_DEFAULT}
+if(API_DEFAULT)API=API_DEFAULT;
+async function call(action,extra){
+  const r=await fetch(API,{method:'POST',body:JSON.stringify(Object.assign({pin,action},extra||{}))});
+  const j=await r.json();if(!j.ok)throw new Error(j.error||'서버 오류');return j;
+}
+const COLS={inventory:a=>inv=a,orders:a=>orders=a,recipes:a=>recipes=a,ledger:a=>ledger=a};
+const listOf={inventory:()=>inv,orders:()=>orders,recipes:()=>recipes,ledger:()=>ledger};
+function apply(c,id,d){
+  if(c==='catalog'){cat=d?.items||[];drawCat();return}
+  const a=listOf[c]().filter(x=>x.id!==id);if(d)a.push({...d,id});COLS[c](a);renderAll();
+}
+db={doc:p=>{const[c,id]=p.split('/');return{
+  set:async d=>{apply(c,id,d);await call('put',{col:c,id,doc:d}).catch(e=>{load();throw e})},
+  delete:async()=>{apply(c,id,null);await call('del',{col:c,id}).catch(e=>{load();throw e})}}}};
+function drawCat(){$('catList').innerHTML=cat.map(c=>`<option value="${esc(c.n)}">${esc(c.ml)}ml · ${won(c.p)}원</option>`).join('')}
+async function load(){
+  const j=await call('all');
+  cat=j.catalog||[];inv=j.inventory||[];orders=j.orders||[];recipes=j.recipes||[];ledger=j.ledger||[];
+  drawCat();renderAll();
+  if(!cat.length&&!recipes.length&&j.role==='owner')$('seedBox').classList.remove('hide');
+}
+function setRole(r){staff=r!=='owner';document.body.classList.toggle('staff',staff);$('who').textContent=staff?'직원':'사장님';route()}
+
+/* login */
+$('apiRow').classList.toggle('hide',!!API_DEFAULT);$('apiIn').value=API;
+$('loginForm').addEventListener('submit',async e=>{
+  e.preventDefault();$('loginMsg').textContent='확인 중…';
+  if(!API_DEFAULT){API=$('apiIn').value.trim();try{localStorage.setItem('hb-api',API)}catch(_){}}
+  pin=$('pinIn').value.trim();
+  try{const j=await call('login');try{localStorage.setItem('hb-pin',pin)}catch(_){}
+    $('login').classList.add('hide');$('pinIn').value='';$('loginMsg').textContent='';setRole(j.role);await load();
+  }catch(err){$('loginMsg').textContent=API?'들어갈 수 없어요: '+err.message:'서버 주소를 넣어주세요.'}
+});
+$('logout').addEventListener('click',()=>{pin='';try{localStorage.removeItem('hb-pin')}catch(_){}inv=[];orders=[];recipes=[];ledger=[];cat=[];renderAll();$('login').classList.remove('hide')});
+$('seedBtn').addEventListener('click',async()=>{
+  $('seedBtn').disabled=true;try{await call('seed');$('seedBox').classList.add('hide');await load();say('금액표·레시피·2호점 첫 발주를 넣었어요.')}catch(e){fail(e);$('seedBtn').disabled=false}
+});
+setInterval(()=>{if(pin&&!document.hidden&&$('login').classList.contains('hide'))load().catch(()=>{})},60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&pin&&$('login').classList.contains('hide'))load().catch(()=>{})});
+
+/* boot */
+drawStores();route();
+$('lDate').value=today();$('lMonth').value=today().slice(0,7);$('lStore').innerHTML=opts('s1');
+renderDraft();renderAll();$('status').textContent='';
+if(pin&&API){call('login').then(j=>{$('login').classList.add('hide');setRole(j.role);return load()}).catch(()=>{$('login').classList.remove('hide')})}
+else $('login').classList.remove('hide');
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
