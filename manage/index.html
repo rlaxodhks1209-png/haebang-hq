@@ -44,7 +44,7 @@ nav a{flex:none;color:inherit;text-decoration:none;padding:10px 14px;border-radi
 nav a[aria-current=page]{background:var(--bg);color:var(--ink);opacity:1}
 main{max-width:1240px;margin:0 auto;padding:24px 16px 64px}
 #status{font-size:14px;color:var(--mute);margin:0 0 12px}
-.staff nav a[href="#home"],.staff nav a[href="#ledger"]{display:none!important}
+.staff nav a[href="#home"],.staff nav a[href="#ledger"],.staff nav a[href="#orders"],.staff #dLow{display:none!important}
 </style>
 <header>
   <div class="top">
@@ -109,7 +109,7 @@ details.o .in{padding:0 16px 16px}
 <div id="login" class="hide">
   <form id="loginForm">
     <img src="logo.png" alt="해방 혼술바" style="width:120px;height:120px;border-radius:50%;display:block;margin:0 auto 12px"><h1 style="font-size:30px;text-align:center">해방 <span>매장 관리</span></h1>
-    <p>비밀번호를 넣어주세요. 사장님 비밀번호면 매출·지출까지, 직원 비밀번호면 재고·발주·레시피만 보여요.</p>
+    <p>비밀번호를 넣어주세요. 사장님 비밀번호면 전부, 직원 비밀번호면 재고·레시피만 보여요.</p>
     <label id="apiRow">서버 주소<input id="apiIn" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off"></label>
     <label>비밀번호<input id="pinIn" type="password" inputmode="numeric" autocomplete="current-password" required></label>
     <button class="p" style="width:100%;margin-top:10px">들어가기</button>
@@ -254,7 +254,7 @@ const opts=sel=>Object.entries(S).map(([k,l])=>`<option value="${k}"${k===sel?' 
 /* routing */
 const views=['home','inventory','orders','recipes','ledger'];
 function route(){
-  let v=views.includes(location.hash.slice(1))?location.hash.slice(1):'home';if(staff&&(v==='home'||v==='ledger'))v='inventory';
+  let v=views.includes(location.hash.slice(1))?location.hash.slice(1):'home';if(staff&&(v==='home'||v==='ledger'||v==='orders'))v='inventory';
   views.forEach(x=>$('v-'+x).classList.toggle('hide',x!==v));
   document.querySelectorAll('#nav a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+v?'page':'false'));
 }
