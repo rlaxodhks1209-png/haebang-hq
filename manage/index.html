@@ -81,7 +81,7 @@ td.r,th.r{text-align:right}
 .chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .rc{border:1px solid var(--line);border-radius:16px;padding:16px;background:var(--soft);display:flex;flex-direction:column;gap:10px}
 .rc h3{margin:0;font-size:20px;line-height:1.2}
-.rc .top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.rc .rtop{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
 .rc .glass{display:inline-block;font-size:13px;padding:2px 10px;border-radius:99px;background:var(--bg);border:1px solid var(--line);margin-top:6px}
 .abv{font-family:"Space Grotesk",sans-serif;font-weight:700;font-size:18px;color:#0f0b09;background:#d9b46a;border-radius:10px;padding:4px 10px;white-space:nowrap}
 .ing{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
@@ -91,7 +91,8 @@ td.r,th.r{text-align:right}
 .how strong{color:var(--ink);font-weight:600}
 .alt{font-size:13px;font-weight:700;color:#d9b46a;margin-top:4px}
 #rList{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
-#rChips{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0;margin:6px 0 12px}
+#rChips{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0;margin:6px 0 12px;flex-wrap:nowrap;overflow-x:auto}
+#rChips button{flex:none}
 .meta{font-size:13px;color:var(--mute)}
 .sec{margin-top:28px}
 .bar{height:14px;background:var(--soft);border-radius:7px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ink)}
@@ -163,8 +164,8 @@ details.o .in{padding:0 16px 16px}
 @media(max-width:420px){.qb input{width:54px}.qb button{width:40px}}
 </style>
 <section id="v-inventory" class="hide">
-    <h2>주류 재고</h2>
-    <p class="lead">매장별로 병 수를 관리해요. 최소 수량 이하면 빨간색으로 표시돼요.</p>
+    <h2>재고</h2>
+    <p class="lead">−, + 로 수량을 바꾸고, ⋯ 에서 최소 수량을 정해요. 최소 수량 이하면 빨간색이에요.</p>
     <div class="row">
       <input id="invAdd" list="catList" placeholder="품목 추가 (금액표에서 검색)">
       <input id="invAddQty" type="number" min="0" value="1" style="flex:0 0 90px" aria-label="수량">
@@ -441,7 +442,7 @@ function renderRecipes(){
   $('grpList').innerHTML=groups.slice(1).map(g=>`<option value="${esc(g)}">`).join('');
   const q=$('rSearch').value.trim();
   const list=recipes.filter(r=>(rGroup==='전체'||r.g===rGroup)&&(!q||(r.n+' '+r.b+' '+(r.glass||'')).includes(q))).sort((a,b)=>(a.o??999)-(b.o??999));
-  $('rList').innerHTML=list.length?list.map(r=>`<div class="rc" data-id="${esc(r.id)}"${staff?'':' role="button" tabindex="0"'}><div class="top"><div><h3>${esc(r.n)}</h3>${r.glass?`<span class="glass">${esc(r.glass)}</span>`:''}</div>${r.abv?`<span class="abv">${esc(r.abv)}</span>`:''}</div>${fmtR(r.b)}</div>`).join(''):'<div class="empty">찾는 레시피가 없어요.</div>';
+  $('rList').innerHTML=list.length?list.map(r=>`<div class="rc" data-id="${esc(r.id)}"${staff?'':' role="button" tabindex="0"'}><div class="rtop"><div><h3>${esc(r.n)}</h3>${r.glass?`<span class="glass">${esc(r.glass)}</span>`:''}</div>${r.abv?`<span class="abv">${esc(r.abv)}</span>`:''}</div>${fmtR(r.b)}</div>`).join(''):'<div class="empty">찾는 레시피가 없어요.</div>';
 }
 $('rChips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;rGroup=b.dataset.g;renderRecipes()});
 $('rSearch').addEventListener('input',renderRecipes);
