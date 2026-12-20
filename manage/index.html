@@ -145,23 +145,25 @@ details.o .in{padding:0 16px 16px}
 .lh{font-size:17px;margin:0 0 8px;display:flex;gap:8px;align-items:baseline}
 .lh span{font-size:13px;color:var(--mute);font-weight:500}
 .ilist{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))}
-.it{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:10px 10px 10px 14px;background:var(--soft)}
+.it{display:grid;grid-template-columns:1fr auto;grid-template-areas:'nm more' 'qb qb';gap:8px 10px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:10px 10px 10px 14px;background:var(--soft)}
 .it.low{border-color:var(--red);box-shadow:inset 4px 0 0 var(--red)}
 .nm{display:flex;flex-direction:column;gap:2px}
 .nm b{font-size:17px;line-height:1.25}
 .nm em{font-style:normal;font-size:12px;font-weight:700;color:var(--red)}
 .nm small{font-size:12.5px;color:var(--mute);line-height:1.35}
-.qb{display:flex;align-items:center;gap:4px}
-.qb button{width:44px;padding:0;font-size:22px;line-height:1;border-color:var(--line);background:var(--bg)}
-.qb input{width:64px;text-align:center;font-size:20px;font-weight:700;padding:6px 4px;font-family:"Space Grotesk",sans-serif}
+.nm{grid-area:nm}.more{grid-area:more}
+.qb{grid-area:qb;display:grid;grid-template-columns:1fr 1fr 1.4fr 1fr 1fr;gap:6px}
+.qb button{width:auto;padding:0;font-size:17px;font-weight:700;line-height:1;border-color:var(--line);background:var(--bg)}
+.qb button.s{font-size:15px;color:var(--mute)}
+.qb input{width:100%;text-align:center;font-size:20px;font-weight:700;padding:6px 4px;font-family:"Space Grotesk",sans-serif}
 .more{position:relative}
 .more summary{list-style:none;cursor:pointer;width:32px;height:44px;display:grid;place-items:center;color:var(--mute);font-size:20px}
 .more summary::-webkit-details-marker{display:none}
-.more[open]{grid-column:1/-1;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.more[open]{grid-area:auto;grid-column:1/-1;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .more[open] summary{width:auto}
 .more label{display:flex;align-items:center;gap:6px;font-size:14px}
 .more label input{width:80px}
-@media(max-width:420px){.qb input{width:54px}.qb button{width:40px}}
+
 </style>
 <section id="v-inventory" class="hide">
     <h2>재고</h2>
@@ -340,7 +342,7 @@ function renderInv(){
   $('invTable').innerHTML=gk.map(g=>`<section class="grp"><h3 class="lh">${esc(g)} <span>${groups[g].length}</span></h3><div class="ilist">${groups[g].sort((a,b)=>(isLow(b)-isLow(a))||a.name.localeCompare(b.name,'ko')).map(i=>{
     const n=String(i.note||''),survey=n.includes('조사')?n.split(' · ').slice(1).join(' · '):'';
     const m=menusFor(i.name);
-    return `<div class="it${isLow(i)?' low':''}" data-id="${esc(i.id)}"><div class="nm"><b>${esc(i.name)}</b>${isLow(i)?'<em>부족</em>':''}${survey?`<small>${esc(survey)}</small>`:''}${m.length?`<small>메뉴 ${m.length}개 · ${esc(m.slice(0,3).join(', '))}${m.length>3?' 외':''}</small>`:''}</div><div class="qb"><button data-a="-" aria-label="${esc(i.name)} 하나 빼기">−</button><input class="num" data-f="qty" type="number" step="0.1" inputmode="decimal" value="${fmtQ(i.qty)}" aria-label="${esc(i.name)} 수량"><button data-a="+" aria-label="${esc(i.name)} 하나 더하기">+</button></div><details class="more"><summary aria-label="설정">⋯</summary><label>최소 <input class="num" data-f="min" type="number" step="0.1" inputmode="decimal" value="${fmtQ(i.min)}"></label><button class="g" data-a="del">삭제</button></details></div>`}).join('')}</div></section>`).join('');
+    return `<div class="it${isLow(i)?' low':''}" data-id="${esc(i.id)}"><div class="nm"><b>${esc(i.name)}</b>${isLow(i)?'<em>부족</em>':''}${survey?`<small>${esc(survey)}</small>`:''}${m.length?`<small>메뉴 ${m.length}개 · ${esc(m.slice(0,3).join(', '))}${m.length>3?' 외':''}</small>`:''}</div><div class="qb"><button data-a="-1" aria-label="${esc(i.name)} 1 빼기">−1</button><button data-a="-0.1" class="s" aria-label="${esc(i.name)} 0.1 빼기">−.1</button><input class="num" data-f="qty" type="number" step="0.1" inputmode="decimal" value="${fmtQ(i.qty)}" aria-label="${esc(i.name)} 수량"><button data-a="0.1" class="s" aria-label="${esc(i.name)} 0.1 더하기">+.1</button><button data-a="1" aria-label="${esc(i.name)} 1 더하기">+1</button></div><details class="more"><summary aria-label="설정">⋯</summary><label>최소 <input class="num" data-f="min" type="number" step="0.1" inputmode="decimal" value="${fmtQ(i.min)}"></label><button class="g" data-a="del">삭제</button></details></div>`}).join('')}</div></section>`).join('');
 }
 async function setInv(id,patch){const cur=inv.find(i=>i.id===id);if(!cur||!db)return;const next={...cur,...patch};delete next.id;if('qty' in patch&&next.note)next.note=next.note.replace(/ · 조사 .*$/,'');await db.doc('inventory/'+id).set(next).catch(fail)}
 async function addInv(s,name,qty,ml){
@@ -357,8 +359,7 @@ $('invSearch').addEventListener('input',renderInv);
 $('invLocs').addEventListener('click',e=>{const b=e.target.closest('button[data-l]');if(!b)return;invLoc=b.dataset.l;renderInv()});$('invLowOnly').addEventListener('change',renderInv);
 $('invTable').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const id=b.closest('[data-id]')?.dataset.id;const cur=inv.find(i=>i.id===id);if(!cur)return;
-  if(b.dataset.a==='+')setInv(id,{qty:(+cur.qty||0)+1});
-  if(b.dataset.a==='-')setInv(id,{qty:Math.max(0,(+cur.qty||0)-1)});
+  const st=parseFloat(b.dataset.a);if(!isNaN(st)){setInv(id,{qty:Math.max(0,Math.round(((+cur.qty||0)+st)*10)/10)});return}
   if(b.dataset.a==='del'){if(b.dataset.c){db.doc('inventory/'+id).delete().catch(fail)}else{b.dataset.c=1;b.textContent='정말 삭제';b.classList.remove('g')}}
 });
 $('invTable').addEventListener('change',e=>{const f=e.target.dataset.f;if(!f)return;setInv(e.target.closest('[data-id]').dataset.id,{[f]:Math.max(0,Math.round((+e.target.value||0)*10)/10)})});
