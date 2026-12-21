@@ -198,7 +198,7 @@ details.o .in{padding:0 16px 16px}
 </style>
 <section id="v-inventory" class="hide">
     <h2>재고</h2>
-    <p class="lead">오른쪽에서 <b style="color:#4f9a66">여유</b> · <b style="color:#e0a63a">부족</b> · <b style="color:var(--red)">필요</b>를 골라요. 이름을 누르면 수량을 바꿀 수 있어요.</p>
+    <p class="lead">오른쪽에서 <b style="color:#4f9a66">여유</b> · <b style="color:#e0a63a">보통</b> · <b style="color:var(--red)">필요</b>를 골라요. 이름을 누르면 수량을 바꿀 수 있어요.</p>
     <div class="row">
       <input id="invAdd" list="catList" placeholder="품목 추가 (금액표에서 검색)">
       <input id="invAddQty" type="number" min="0" value="1" style="flex:0 0 90px" aria-label="수량">
@@ -412,13 +412,13 @@ function renderHome(){
   const ss=store==='all'?['s1','s2']:[store];
   $('homeTitle').textContent=(store==='all'?'두 매장':S[store])+' · '+m.replace('-','년 ')+'월';
   const sum=(s,t)=>ledger.filter(l=>l.store===s&&l.type===t&&(l.date||'').startsWith(m)).reduce((a,l)=>a+(+l.amt||0),0);
-  const lowOf=s=>inv.filter(i=>i.store===s&&stOf(i)!=='ok');
+  const lowOf=s=>inv.filter(i=>i.store===s&&stOf(i)==='need');
   let cards='';
   for(const s of ss){
     const sales=sum(s,'매출'),cost=sum(s,'지출');
     cards+=`<div class="card m"><div class="k">${S[s]} 이번 달 매출</div><div class="big">${won(sales)}원</div><div class="k" style="margin-top:6px">지출 ${won(cost)}원 · 남은 돈 <b>${won(sales-cost)}원</b></div></div>`;
     const low=lowOf(s).length,cnt=inv.filter(i=>i.store===s).length;
-    cards+=`<div class="card"><div class="k">${S[s]} 재고</div><div class="big">${cnt}<span style="font-size:18px"> 품목</span></div><div style="margin-top:6px">${low?`<span class="tag red">필요·부족 ${low}개</span>`:'<span class="tag">모두 여유</span>'}</div></div>`;
+    cards+=`<div class="card"><div class="k">${S[s]} 재고</div><div class="big">${cnt}<span style="font-size:18px"> 품목</span></div><div style="margin-top:6px">${low?`<span class="tag red">필요 ${low}개</span>`:'<span class="tag">모두 여유</span>'}</div></div>`;
   }
   $('homeCards').innerHTML=cards;
   const pending=orders.filter(o=>inStore(o.store)&&o.status!=='입고완료');
@@ -426,7 +426,7 @@ function renderHome(){
   let lists='';
   for(const s of ss){
     const low=lowOf(s).sort((a,b)=>STR[stOf(a)]-STR[stOf(b)]).slice(0,12);
-    lists+=`<div class="card"><b>${S[s]} 사야 할 것</b>${low.length?`<table style="margin-top:8px"><tbody>${low.map(i=>`<tr><td>${esc(i.name)}</td><td class="r num"><span class="tag ${stOf(i)==='need'?'red':''}">${ST[stOf(i)]}</span> ${fmtQ(i.qty)}</td></tr>`).join('')}</tbody></table>`:'<p class="meta">부족하거나 필요한 게 없어요.</p>'}</div>`;
+    lists+=`<div class="card"><b>${S[s]} 사야 할 것</b>${low.length?`<table style="margin-top:8px"><tbody>${low.map(i=>`<tr><td>${esc(i.name)}</td><td class="r num"><span class="tag ${stOf(i)==='need'?'red':''}">${ST[stOf(i)]}</span> ${fmtQ(i.qty)}</td></tr>`).join('')}</tbody></table>`:'<p class="meta">필요로 표시된 게 없어요.</p>'}</div>`;
   }
   $('homeLists').innerHTML=lists;
 }
@@ -434,9 +434,9 @@ function renderHome(){
 /* INVENTORY */
 let invLoc='전체',openInv=null;
 const locOf=i=>{const n=String(i.note||'');if(!n)return '주류·기타';return n.split(' · ')[0]||'주류·기타'};
-const stOf=i=>i.status||(i.need?'need':((+i.min||0)>0&&(+i.qty||0)<=(+i.min||0)?'low':'ok'));
-const ST={ok:'여유',low:'부족',need:'필요'},STR={need:0,low:1,ok:2};
-const isLow=i=>stOf(i)!=='ok';
+const stOf=i=>i.status||(i.need?'need':((+i.min||0)>0&&(+i.qty||0)<=(+i.min||0)?'need':'ok'));
+const ST={ok:'여유',low:'보통',need:'필요'},STR={need:0,low:1,ok:2};
+const isLow=i=>stOf(i)==='need';
 let stF='all';
 const fmtQ=n=>{n=+n||0;return Number.isInteger(n)?String(n):String(Math.round(n*10)/10)};
 function renderInv(){
@@ -447,7 +447,7 @@ function renderInv(){
   const rk=l=>{const k=order.indexOf(l);return k<0?50:k};const locs=[...new Set(mine.map(locOf))].sort((a,b)=>rk(a)-rk(b)||a.localeCompare(b,'ko'));
   if(invLoc!=='전체'&&!locs.includes(invLoc))invLoc='전체';
   const cnt=k=>mine.filter(i=>stOf(i)===k).length;
-  $('invSt').innerHTML=[['all','전체',mine.length],['need','필요',cnt('need')],['low','부족',cnt('low')],['ok','여유',cnt('ok')]].map(([k,l,n])=>`<button data-s="${k}" class="sf s-${k}" aria-pressed="${stF===k}"><b class="num">${n}</b>${l}</button>`).join('');
+  $('invSt').innerHTML=[['all','전체',mine.length],['need','필요',cnt('need')],['low','보통',cnt('low')],['ok','여유',cnt('ok')]].map(([k,l,n])=>`<button data-s="${k}" class="sf s-${k}" aria-pressed="${stF===k}"><b class="num">${n}</b>${l}</button>`).join('');
   $('invLocs').innerHTML=['전체',...locs].map(l=>`<button data-l="${esc(l)}" aria-pressed="${l===invLoc}">${esc(l)} <span class="num">${l==='전체'?mine.length:mine.filter(i=>locOf(i)===l).length}</span></button>`).join('');
   let rows=mine.filter(i=>(invLoc==='전체'||locOf(i)===invLoc)&&(!q||i.name.includes(q))&&(stF==='all'||stOf(i)===stF));
   if(!rows.length){$('invTable').innerHTML=`<div class="empty">${inv.length?'조건에 맞는 재고가 없어요.':'아직 재고가 없어요. 위에서 품목을 추가하거나, 발주에서 입고 처리하면 채워져요.'}</div>`;return}
