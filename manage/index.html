@@ -153,13 +153,15 @@ details.o .in{padding:0 16px 16px}
 .lh{font-size:17px;margin:0 0 8px;display:flex;gap:8px;align-items:baseline}
 .lh span{font-size:13px;color:var(--mute);font-weight:500}
 .ilist{display:grid;gap:0 18px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));border-top:1px solid var(--line)}
-.it{display:grid;grid-template-columns:1fr auto;grid-template-areas:'row row' 'nm more' 'qb qb';gap:0 10px;align-items:center;border-bottom:1px solid var(--line)}
+.it{display:grid;grid-template-columns:1fr auto;grid-template-areas:'row nd' 'nm more' 'qb qb';gap:0 10px;align-items:center;border-bottom:1px solid var(--line)}
 .it .row{grid-area:row;display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:46px;border:0;border-radius:0;background:none;padding:0 4px;text-align:left;font-weight:500}
 .rn{font-size:16px;display:flex;align-items:center;gap:6px}
 .rn em{font-style:normal;font-size:11px;font-weight:700;color:#fff;background:var(--red);border-radius:6px;padding:1px 6px}
 .qv{font-family:"Space Grotesk",sans-serif;font-size:19px;font-weight:700;margin-left:auto;text-align:right}
 .rn{flex:1 1 auto}
 .it.low .qv{color:var(--red)}
+.nd{grid-area:nd;min-height:34px;min-width:58px;padding:0 10px;border-radius:99px;font-size:13px;font-weight:700;border:1.5px solid #5f9e73;color:#7cc493;background:transparent}
+.nd.need{border-color:var(--red);color:#fff;background:var(--red)}
 .it:not(.open) .nm,.it:not(.open) .qb,.it:not(.open) .more{display:none}
 .it.open{background:var(--soft);border-radius:12px;padding:0 10px 10px;border-bottom-color:transparent;margin:4px 0}
 .it.open .nm{padding-bottom:6px}
@@ -182,7 +184,7 @@ details.o .in{padding:0 16px 16px}
 </style>
 <section id="v-inventory" class="hide">
     <h2>재고</h2>
-    <p class="lead">품목을 누르면 수량을 바꿀 수 있어요. 빨간 숫자는 부족한 거예요.</p>
+    <p class="lead">품목을 누르면 수량을 바꿀 수 있어요. 오른쪽 <b>여유/필요</b>를 눌러 사야 할 걸 표시해요.</p>
     <div class="row">
       <input id="invAdd" list="catList" placeholder="품목 추가 (금액표에서 검색)">
       <input id="invAddQty" type="number" min="0" value="1" style="flex:0 0 90px" aria-label="수량">
@@ -190,7 +192,7 @@ details.o .in{padding:0 16px 16px}
     </div>
     <div class="row" style="margin-top:8px">
       <input id="invSearch" placeholder="재고에서 찾기">
-      <label class="row" style="flex:0 0 auto;gap:6px"><input type="checkbox" id="invLowOnly" style="width:22px;min-height:22px"> 부족한 것만</label>
+      <label class="row" style="flex:0 0 auto;gap:6px"><input type="checkbox" id="invLowOnly" style="width:22px;min-height:22px"> 필요·부족만</label>
     </div>
     <div class="locs" id="invLocs"></div>
     <div id="invTable"></div>
@@ -295,6 +297,25 @@ details.o .in{padding:0 16px 16px}
   <section id="v-ledger" class="hide">
     <h2>매출·지출</h2>
     <p class="lead">하루 매출과 지출을 적으면 매장별로 한 달 합계가 계산돼요.</p>
+<style>
+.cost{border:1px solid #d9b46a;border-radius:16px;padding:14px 16px;margin-bottom:18px;background:var(--soft)}
+.cost h3{margin:0;font-size:19px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.cost .sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.cost .sum div{background:var(--bg);border-radius:10px;padding:8px 10px}
+.cost .sum small{display:block;font-size:12px;color:var(--mute)}
+.cost .sum b{font-family:"Space Grotesk",sans-serif;font-size:18px}
+.cost .bar{margin-bottom:8px}
+.ci{display:grid;grid-template-columns:auto 1fr auto auto;gap:8px;align-items:center;padding:6px 0;border-top:1px dashed var(--line)}
+.ci input[type=checkbox]{width:26px;height:26px;min-height:26px;accent-color:#d9b46a}
+.ci .cn{display:flex;flex-direction:column;gap:2px}
+.ci .cn input{min-height:36px;padding:4px 8px}
+.ci .cn input[data-f=note]{font-size:13px;min-height:30px;color:var(--mute)}
+.ci .ca{width:118px;text-align:right;font-family:"Space Grotesk",sans-serif;font-weight:700;min-height:36px;padding:4px 8px}
+.ci.done .cn input[data-f=name]{text-decoration:line-through;color:var(--mute)}
+.ci button{min-height:36px;padding:0 10px;font-size:13px}
+.ci.new{background:color-mix(in srgb,#d9b46a 10%,transparent);border-radius:10px;padding:8px;border-top:0;margin-top:6px}
+</style>
+    <div class="cost" id="costBox"></div>
     <div class="card">
       <div class="row">
         <input id="lDate" type="date" aria-label="날짜">
@@ -359,7 +380,7 @@ function renderHome(){
   const ss=store==='all'?['s1','s2']:[store];
   $('homeTitle').textContent=(store==='all'?'두 매장':S[store])+' · '+m.replace('-','년 ')+'월';
   const sum=(s,t)=>ledger.filter(l=>l.store===s&&l.type===t&&(l.date||'').startsWith(m)).reduce((a,l)=>a+(+l.amt||0),0);
-  const lowOf=s=>inv.filter(i=>i.store===s&&(+i.qty||0)<=(+i.min||0));
+  const lowOf=s=>inv.filter(i=>i.store===s&&((+i.qty||0)<=(+i.min||0)&&(+i.min||0)>0||i.need));
   let cards='';
   for(const s of ss){
     const sales=sum(s,'매출'),cost=sum(s,'지출');
@@ -373,7 +394,7 @@ function renderHome(){
   let lists='';
   for(const s of ss){
     const low=lowOf(s).sort((a,b)=>(a.qty-a.min)-(b.qty-b.min)).slice(0,8);
-    lists+=`<div class="card"><b>${S[s]} 채워야 할 술</b>${low.length?`<table style="margin-top:8px"><tbody>${low.map(i=>`<tr><td>${esc(i.name)}</td><td class="r num">${+i.qty||0} / 최소 ${+i.min||0}</td></tr>`).join('')}</tbody></table>`:'<p class="meta">최소 수량 아래로 내려간 술이 없어요.</p>'}</div>`;
+    lists+=`<div class="card"><b>${S[s]} 사야 할 것</b>${low.length?`<table style="margin-top:8px"><tbody>${low.map(i=>`<tr><td>${esc(i.name)}</td><td class="r num">${i.need?'<span class="tag red">필요</span> ':''}${fmtQ(i.qty)}</td></tr>`).join('')}</tbody></table>`:'<p class="meta">필요로 표시된 게 없어요.</p>'}</div>`;
   }
   $('homeLists').innerHTML=lists;
 }
@@ -381,7 +402,7 @@ function renderHome(){
 /* INVENTORY */
 let invLoc='전체',openInv=null;
 const locOf=i=>{const n=String(i.note||'');if(!n)return '주류·기타';return n.split(' · ')[0]||'주류·기타'};
-const isLow=i=>(+i.qty||0)<=(+i.min||0);
+const isLow=i=>(+i.qty||0)<=(+i.min||0)||!!i.need;
 const fmtQ=n=>{n=+n||0;return Number.isInteger(n)?String(n):String(Math.round(n*10)/10)};
 function renderInv(){
   const q=$('invSearch').value.trim(),low=$('invLowOnly').checked;
@@ -391,7 +412,7 @@ function renderInv(){
   const rk=l=>{const k=order.indexOf(l);return k<0?50:k};const locs=[...new Set(mine.map(locOf))].sort((a,b)=>rk(a)-rk(b)||a.localeCompare(b,'ko'));
   if(invLoc!=='전체'&&!locs.includes(invLoc))invLoc='전체';
   const lowN=mine.filter(isLow).length;
-  $('invLocs').innerHTML=['전체',...locs].map(l=>`<button data-l="${esc(l)}" aria-pressed="${l===invLoc}">${esc(l)} <span class="num">${l==='전체'?mine.length:mine.filter(i=>locOf(i)===l).length}</span></button>`).join('')+(lowN?`<span class="lowsum">부족 ${lowN}개</span>`:'');
+  $('invLocs').innerHTML=['전체',...locs].map(l=>`<button data-l="${esc(l)}" aria-pressed="${l===invLoc}">${esc(l)} <span class="num">${l==='전체'?mine.length:mine.filter(i=>locOf(i)===l).length}</span></button>`).join('')+(lowN?`<span class="lowsum">필요·부족 ${lowN}개</span>`:'');
   let rows=mine.filter(i=>(invLoc==='전체'||locOf(i)===invLoc)&&(!q||i.name.includes(q))&&(!low||isLow(i)));
   if(!rows.length){$('invTable').innerHTML=`<div class="empty">${inv.length?'조건에 맞는 재고가 없어요.':'아직 재고가 없어요. 위에서 품목을 추가하거나, 발주에서 입고 처리하면 채워져요.'}</div>`;return}
   const groups={};for(const i of rows)(groups[key(i)]=groups[key(i)]||[]).push(i);
@@ -400,7 +421,7 @@ function renderInv(){
   $('invTable').innerHTML=gk.map(g=>`<section class="grp"><h3 class="lh">${esc(g)} <span>${groups[g].length}</span></h3><div class="ilist">${groups[g].sort((a,b)=>(isLow(b)-isLow(a))||a.name.localeCompare(b.name,'ko')).map(i=>{
     const n=String(i.note||''),survey=n.includes('조사')?n.split(' · ').slice(1).join(' · '):'';
     const m=menusFor(i.name);
-    return `<div class="it${isLow(i)?' low':''}${openInv===i.id?' open':''}" data-id="${esc(i.id)}"><button class="row" data-a="open" aria-expanded="${openInv===i.id}"><span class="rn">${esc(i.name)}${isLow(i)?'<em>부족</em>':''}</span><span class="qv num">${fmtQ(i.qty)}</span></button><div class="nm">${survey?`<small>${esc(survey)}</small>`:''}${m.length?`<small>메뉴 ${m.length}개 · ${esc(m.slice(0,3).join(', '))}${m.length>3?' 외':''}</small>`:''}</div><div class="qb"><button data-a="-1" aria-label="${esc(i.name)} 1 빼기">−1</button><button data-a="-0.1" class="s" aria-label="${esc(i.name)} 0.1 빼기">−.1</button><input class="num" data-f="qty" type="number" step="0.1" inputmode="decimal" value="${fmtQ(i.qty)}" aria-label="${esc(i.name)} 수량"><button data-a="0.1" class="s" aria-label="${esc(i.name)} 0.1 더하기">+.1</button><button data-a="1" aria-label="${esc(i.name)} 1 더하기">+1</button></div><details class="more"><summary aria-label="설정">⋯</summary><label>최소 <input class="num" data-f="min" type="number" step="0.1" inputmode="decimal" value="${fmtQ(i.min)}"></label><button class="g" data-a="del">삭제</button></details></div>`}).join('')}</div></section>`).join('');
+    return `<div class="it${isLow(i)?' low':''}${openInv===i.id?' open':''}" data-id="${esc(i.id)}"><button class="row" data-a="open" aria-expanded="${openInv===i.id}"><span class="rn">${esc(i.name)}${isLow(i)?'<em>부족</em>':''}</span><span class="qv num">${fmtQ(i.qty)}</span></button><button class="nd${i.need?' need':''}" data-a="need" aria-pressed="${!!i.need}" aria-label="${esc(i.name)} ${i.need?'필요':'여유'}">${i.need?'필요':'여유'}</button><div class="nm">${survey?`<small>${esc(survey)}</small>`:''}${m.length?`<small>메뉴 ${m.length}개 · ${esc(m.slice(0,3).join(', '))}${m.length>3?' 외':''}</small>`:''}</div><div class="qb"><button data-a="-1" aria-label="${esc(i.name)} 1 빼기">−1</button><button data-a="-0.1" class="s" aria-label="${esc(i.name)} 0.1 빼기">−.1</button><input class="num" data-f="qty" type="number" step="0.1" inputmode="decimal" value="${fmtQ(i.qty)}" aria-label="${esc(i.name)} 수량"><button data-a="0.1" class="s" aria-label="${esc(i.name)} 0.1 더하기">+.1</button><button data-a="1" aria-label="${esc(i.name)} 1 더하기">+1</button></div><details class="more"><summary aria-label="설정">⋯</summary><label>최소 <input class="num" data-f="min" type="number" step="0.1" inputmode="decimal" value="${fmtQ(i.min)}"></label><button class="g" data-a="del">삭제</button></details></div>`}).join('')}</div></section>`).join('');
 }
 async function setInv(id,patch){const cur=inv.find(i=>i.id===id);if(!cur||!db)return;const next={...cur,...patch};delete next.id;if('qty' in patch&&next.note)next.note=next.note.replace(/ · 조사 .*$/,'');await db.doc('inventory/'+id).set(next).catch(fail)}
 async function addInv(s,name,qty,ml){
@@ -418,6 +439,7 @@ $('invLocs').addEventListener('click',e=>{const b=e.target.closest('button[data-
 $('invTable').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const id=b.closest('[data-id]')?.dataset.id;const cur=inv.find(i=>i.id===id);if(!cur)return;
   if(b.dataset.a==='open'){openInv=openInv===id?null:id;renderInv();return}
+  if(b.dataset.a==='need'){setInv(id,{need:!cur.need});return}
   const st=parseFloat(b.dataset.a);if(!isNaN(st)){setInv(id,{qty:Math.max(0,Math.round(((+cur.qty||0)+st)*10)/10)});return}
   if(b.dataset.a==='del'){if(b.dataset.c){db.doc('inventory/'+id).delete().catch(fail)}else{b.dataset.c=1;b.textContent='정말 삭제';b.classList.remove('g')}}
 });
@@ -569,7 +591,27 @@ $('sDays').addEventListener('click',async e=>{const b=e.target.closest('button[d
   if(b.dataset.a==='del'){const id=row.dataset.id;if(b.dataset.c)db.doc('schedule/'+id).delete().catch(fail);else{b.dataset.c=1;b.textContent='정말 삭제'}}});
 
 /* LEDGER */
+let costs=[];
+const costStore=()=>store==='all'?'s1':store;
+function renderCosts(){
+  const st=costStore(),m=month(),id=st+'_'+m,doc=costs.find(c=>c.id===id),items=doc?.items||[];
+  const tot=items.reduce((a,x)=>a+(+x.amt||0),0),done=items.filter(x=>x.done).reduce((a,x)=>a+(+x.amt||0),0);
+  $('costBox').innerHTML=`<h3><span>${S[st]} ${+m.slice(5)}월 차감비</span><span class="meta">${items.filter(x=>x.done).length}/${items.length} 완료</span></h3>
+  <div class="sum"><div><small>전체</small><b>${won(tot)}</b></div><div><small>낸 것</small><b style="color:#7cc493">${won(done)}</b></div><div><small>남은 것</small><b style="color:var(--red)">${won(tot-done)}</b></div></div>
+  <div class="bar m"><i style="width:${tot?done/tot*100:0}%"></i></div>
+  ${items.map((x,k)=>`<div class="ci${x.done?' done':''}" data-k="${k}"><input type="checkbox" data-f="done" ${x.done?'checked':''} aria-label="${esc(x.name)} 냈음"><div class="cn"><input data-f="name" value="${esc(x.name)}" aria-label="항목"><input data-f="note" value="${esc(x.note||'')}" placeholder="메모" aria-label="메모"></div><input class="ca" data-f="amt" inputmode="numeric" value="${x.amt?won(x.amt):''}" placeholder="0" aria-label="${esc(x.name)} 금액"><button class="g" data-a="del">삭제</button></div>`).join('')}
+  <div class="ci new"><span></span><div class="cn"><input data-f="name" placeholder="+ 항목 추가 (예: 가스비)"></div><input class="ca" data-f="amt" inputmode="numeric" placeholder="금액"><button class="p" data-a="add">추가</button></div>`;
+}
+async function saveCosts(items){const st=costStore(),m=month();await db.doc('costs/'+st+'_'+m).set({store:st,month:m,items}).catch(fail)}
+const curCosts=()=>JSON.parse(JSON.stringify(costs.find(c=>c.id===costStore()+'_'+month())?.items||[]));
+const numIn=v=>+String(v).replace(/[^\d]/g,'')||0;
+$('costBox').addEventListener('change',e=>{const row=e.target.closest('.ci');if(!row||row.classList.contains('new'))return;const k=+row.dataset.k,it=curCosts();const f=e.target.dataset.f;if(!it[k])return;
+  it[k][f]=f==='done'?e.target.checked:f==='amt'?numIn(e.target.value):e.target.value.trim();saveCosts(it)});
+$('costBox').addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b)return;const row=b.closest('.ci'),it=curCosts();
+  if(b.dataset.a==='add'){const n=row.querySelector('[data-f=name]').value.trim();if(!n){say('항목 이름을 적어주세요.');return}it.push({name:n,amt:numIn(row.querySelector('[data-f=amt]').value),note:'',done:false});saveCosts(it);return}
+  if(b.dataset.a==='del'){if(b.dataset.c){it.splice(+row.dataset.k,1);saveCosts(it)}else{b.dataset.c=1;b.textContent='정말 삭제'}}});
 function renderLedger(){
+  renderCosts();
   const m=month();const ss=store==='all'?['s1','s2']:[store];
   const rows=ledger.filter(l=>inStore(l.store)&&(l.date||'').startsWith(m)).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.ts||0)-(a.ts||0));
   const tot=(s,t)=>rows.filter(l=>l.store===s&&l.type===t).reduce((a,l)=>a+(+l.amt||0),0);
@@ -597,8 +639,8 @@ async function call(action,extra){
   const r=await fetch(API,{method:'POST',body:JSON.stringify(Object.assign({pin,action},extra||{}))});
   const j=await r.json();if(!j.ok)throw new Error(j.error||'서버 오류');return j;
 }
-const COLS={inventory:a=>inv=a,orders:a=>orders=a,recipes:a=>recipes=a,ledger:a=>ledger=a,schedule:a=>sched=a};
-const listOf={inventory:()=>inv,orders:()=>orders,recipes:()=>recipes,ledger:()=>ledger,schedule:()=>sched};
+const COLS={inventory:a=>inv=a,orders:a=>orders=a,recipes:a=>recipes=a,ledger:a=>ledger=a,schedule:a=>sched=a,costs:a=>costs=a};
+const listOf={inventory:()=>inv,orders:()=>orders,recipes:()=>recipes,ledger:()=>ledger,schedule:()=>sched,costs:()=>costs};
 function apply(c,id,d){
   if(c==='catalog'){cat=d?.items||[];drawCat();return}
   const a=listOf[c]().filter(x=>x.id!==id);if(d)a.push({...d,id});COLS[c](a);renderAll();
@@ -609,7 +651,7 @@ db={doc:p=>{const[c,id]=p.split('/');return{
 function drawCat(){$('catList').innerHTML=cat.map(c=>`<option value="${esc(c.n)}">${esc(c.ml)}ml · ${won(c.p)}원</option>`).join('')}
 async function load(){
   const j=await call('all');
-  cat=j.catalog||[];inv=j.inventory||[];orders=j.orders||[];recipes=j.recipes||[];ledger=j.ledger||[];sched=j.schedule||[];
+  cat=j.catalog||[];inv=j.inventory||[];orders=j.orders||[];recipes=j.recipes||[];ledger=j.ledger||[];sched=j.schedule||[];costs=j.costs||[];
   drawCat();renderAll();
   if(!cat.length&&!recipes.length&&j.role==='owner')$('seedBox').classList.remove('hide');
 }
@@ -625,11 +667,11 @@ $('loginForm').addEventListener('submit',async e=>{
     $('login').classList.add('hide');$('pinIn').value='';$('loginMsg').textContent='';setRole(j.role,j.store);await load();
   }catch(err){$('loginMsg').textContent=API?'들어갈 수 없어요: '+err.message:'서버 주소를 넣어주세요.'}
 });
-$('logout').addEventListener('click',()=>{pin='';try{localStorage.removeItem('hb-pin')}catch(_){}inv=[];orders=[];recipes=[];ledger=[];sched=[];cat=[];renderAll();$('login').classList.remove('hide')});
+$('logout').addEventListener('click',()=>{pin='';try{localStorage.removeItem('hb-pin')}catch(_){}inv=[];orders=[];recipes=[];ledger=[];sched=[];costs=[];cat=[];renderAll();$('login').classList.remove('hide')});
 $('seedBtn').addEventListener('click',async()=>{
   $('seedBtn').disabled=true;try{await call('seed');$('seedBox').classList.add('hide');await load();say('금액표·레시피·2호점 첫 발주를 넣었어요.')}catch(e){fail(e);$('seedBtn').disabled=false}
 });
-const busy=()=>editCard||document.activeElement?.closest?.('.se,.rc.editing,.it.open,#draft');
+const busy=()=>editCard||document.activeElement?.closest?.('.se,.rc.editing,.it.open,#draft,#costBox');
 setInterval(()=>{if(pin&&!document.hidden&&!busy()&&$('login').classList.contains('hide'))load().catch(()=>{})},60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&pin&&$('login').classList.contains('hide'))load().catch(()=>{})});
 
