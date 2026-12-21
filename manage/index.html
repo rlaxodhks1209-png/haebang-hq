@@ -158,7 +158,9 @@ details.o .in{padding:0 16px 16px}
 .rn{font-size:16px;display:flex;align-items:center;gap:6px}
 .rn em{font-style:normal;font-size:11px;font-weight:700;color:#fff;background:var(--red);border-radius:6px;padding:1px 6px}
 .qv{font-family:"Space Grotesk",sans-serif;font-size:19px;font-weight:700;margin-left:auto;text-align:right}
-.rn{flex:1 1 auto;min-width:0}
+.rn{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.it .row{flex-wrap:nowrap}
+.qv{flex:none}
 .it.st-need{border-left-color:var(--red)}.it.st-low{border-left-color:#e0a63a}.it.st-ok{border-left-color:#4f9a66}
 .it.st-need .qv{color:var(--red)}.it.st-low .qv{color:#e0a63a}
 .seg{grid-area:seg;display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
@@ -312,13 +314,27 @@ details.o .in{padding:0 16px 16px}
     <p class="lead">하루 매출과 지출을 적으면 매장별로 한 달 합계가 계산돼요.</p>
 <style>
 .cost{border:1px solid #d9b46a;border-radius:16px;padding:14px 16px;margin-bottom:18px;background:var(--soft)}
-.cost h3{margin:0;font-size:19px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.cost h3{margin:0;font-size:19px}
+.ch{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.ch button{flex:none;min-height:38px;font-size:14px}
+.cg{margin-top:12px}
+.cg h4{margin:0 0 4px;font-size:14px;color:var(--mute);display:flex;justify-content:space-between}
+.cg h4 span{font-weight:500}
+.cr{display:grid;grid-template-columns:30px 1fr auto;gap:12px;align-items:center;width:100%;min-height:54px;padding:8px 6px;border:0;border-top:1px solid var(--line);border-radius:0;background:none;text-align:left;font-weight:400}
+.ck{width:28px;height:28px;border-radius:8px;border:2px solid var(--mute);display:grid;place-items:center;font-weight:800;color:#0f0b09}
+.cr.done .ck{background:#4f9a66;border-color:#4f9a66;color:#fff}
+.cn2{display:flex;flex-direction:column;min-width:0}
+.cn2 b{font-size:17px;font-weight:600}
+.cn2 small{font-size:12.5px;color:var(--mute)}
+.cam{font-family:"Space Grotesk",sans-serif;font-size:18px;font-weight:700;white-space:nowrap}
+.cg.paid .cr{opacity:.55}.cg.paid .cn2 b{text-decoration:line-through}
+.alldone{text-align:center;font-weight:700;color:#4f9a66;margin:14px 0 0}
 .cost .sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
 .cost .sum div{background:var(--bg);border-radius:10px;padding:8px 10px}
 .cost .sum small{display:block;font-size:12px;color:var(--mute)}
 .cost .sum b{font-family:"Space Grotesk",sans-serif;font-size:18px}
 .cost .bar{margin-bottom:8px}
-.ci{display:grid;grid-template-columns:auto 1fr auto auto;gap:8px;align-items:center;padding:6px 0;border-top:1px dashed var(--line)}
+.ci{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;padding:6px 0;border-top:1px dashed var(--line)}
 .ci input[type=checkbox]{width:26px;height:26px;min-height:26px;accent-color:#d9b46a}
 .ci .cn{display:flex;flex-direction:column;gap:2px}
 .ci .cn input{min-height:36px;padding:4px 8px}
@@ -613,14 +629,22 @@ $('sDays').addEventListener('click',async e=>{const b=e.target.closest('button[d
 /* LEDGER */
 let costs=[];
 const costStore=()=>store==='all'?'s1':store;
+let costEdit=false;
+const prevMonth=m=>{const [y,mo]=m.split('-').map(Number);const d=new Date(y,mo-2,1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
 function renderCosts(){
   const st=costStore(),m=month(),id=st+'_'+m,doc=costs.find(c=>c.id===id),items=doc?.items||[];
   const tot=items.reduce((a,x)=>a+(+x.amt||0),0),done=items.filter(x=>x.done).reduce((a,x)=>a+(+x.amt||0),0);
-  $('costBox').innerHTML=`<h3><span>${S[st]} ${+m.slice(5)}월 차감비</span><span class="meta">${items.filter(x=>x.done).length}/${items.length} 완료</span></h3>
-  <div class="sum"><div><small>전체</small><b>${won(tot)}</b></div><div><small>낸 것</small><b style="color:#7cc493">${won(done)}</b></div><div><small>남은 것</small><b style="color:var(--red)">${won(tot-done)}</b></div></div>
+  const prev=costs.find(c=>c.id===st+'_'+prevMonth(m));
+  const row=(x,k)=>`<button class="cr${x.done?' done':''}" data-k="${k}" data-a="tog" aria-pressed="${!!x.done}"><span class="ck" aria-hidden="true">${x.done?'✓':''}</span><span class="cn2"><b>${esc(x.name)}</b>${x.note?`<small>${esc(x.note)}</small>`:''}</span><span class="cam num">${x.amt?won(x.amt):'—'}</span></button>`;
+  const todo=items.map((x,k)=>[x,k]).filter(([x])=>!x.done),paid=items.map((x,k)=>[x,k]).filter(([x])=>x.done);
+  const view=items.length?`${todo.length?`<div class="cg"><h4>낼 것 <span>${todo.length}개 · ${won(tot-done)}원</span></h4>${todo.map(([x,k])=>row(x,k)).join('')}</div>`:'<p class="alldone">이번 달 다 냈어요 👏</p>'}${paid.length?`<div class="cg paid"><h4>낸 것 <span>${paid.length}개 · ${won(done)}원</span></h4>${paid.map(([x,k])=>row(x,k)).join('')}</div>`:''}`
+    :`<div class="empty">${+m.slice(5)}월 차감비가 아직 없어요.${prev?.items?.length?`<br><button class="p" data-a="copy" style="margin-top:10px">${+prevMonth(m).slice(5)}월 항목 그대로 가져오기 (${prev.items.length}개)</button>`:''}</div>`;
+  const edit=`${items.map((x,k)=>`<div class="ci" data-k="${k}"><div class="cn"><input data-f="name" value="${esc(x.name)}" aria-label="항목"><input data-f="note" value="${esc(x.note||'')}" placeholder="메모" aria-label="메모"></div><input class="ca" data-f="amt" inputmode="numeric" value="${x.amt?won(x.amt):''}" placeholder="0" aria-label="${esc(x.name)} 금액"><button class="g x" data-a="del" aria-label="${esc(x.name)} 삭제">✕</button></div>`).join('')}
+  <div class="ci new"><div class="cn"><input data-f="name" placeholder="+ 항목 추가 (예: 가스비)"></div><input class="ca" data-f="amt" inputmode="numeric" placeholder="금액"><button class="p" data-a="add">추가</button></div>`;
+  $('costBox').innerHTML=`<div class="ch"><div><h3>${S[st]} ${+m.slice(5)}월 차감비</h3><small class="meta">${items.filter(x=>x.done).length}/${items.length} 완료 · 누르면 냄/안 냄이 바뀌어요</small></div><button class="g" data-a="mode">${costEdit?'완료':'항목 수정'}</button></div>
+  <div class="sum"><div><small>전체</small><b>${won(tot)}</b></div><div><small>낸 것</small><b style="color:#4f9a66">${won(done)}</b></div><div><small>남은 것</small><b style="color:var(--red)">${won(tot-done)}</b></div></div>
   <div class="bar m"><i style="width:${tot?done/tot*100:0}%"></i></div>
-  ${items.map((x,k)=>`<div class="ci${x.done?' done':''}" data-k="${k}"><input type="checkbox" data-f="done" ${x.done?'checked':''} aria-label="${esc(x.name)} 냈음"><div class="cn"><input data-f="name" value="${esc(x.name)}" aria-label="항목"><input data-f="note" value="${esc(x.note||'')}" placeholder="메모" aria-label="메모"></div><input class="ca" data-f="amt" inputmode="numeric" value="${x.amt?won(x.amt):''}" placeholder="0" aria-label="${esc(x.name)} 금액"><button class="g x" data-a="del" aria-label="${esc(x.name)} 삭제">✕</button></div>`).join('')}
-  <div class="ci new"><span></span><div class="cn"><input data-f="name" placeholder="+ 항목 추가 (예: 가스비)"></div><input class="ca" data-f="amt" inputmode="numeric" placeholder="금액"><button class="p" data-a="add">추가</button></div>`;
+  ${costEdit?edit:view}`;
 }
 async function saveCosts(items){const st=costStore(),m=month();await db.doc('costs/'+st+'_'+m).set({store:st,month:m,items}).catch(fail)}
 const curCosts=()=>JSON.parse(JSON.stringify(costs.find(c=>c.id===costStore()+'_'+month())?.items||[]));
@@ -628,6 +652,9 @@ const numIn=v=>+String(v).replace(/[^\d]/g,'')||0;
 $('costBox').addEventListener('change',e=>{const row=e.target.closest('.ci');if(!row||row.classList.contains('new'))return;const k=+row.dataset.k,it=curCosts();const f=e.target.dataset.f;if(!it[k])return;
   it[k][f]=f==='done'?e.target.checked:f==='amt'?numIn(e.target.value):e.target.value.trim();saveCosts(it)});
 $('costBox').addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b)return;const row=b.closest('.ci'),it=curCosts();
+  if(b.dataset.a==='mode'){costEdit=!costEdit;renderCosts();return}
+  if(b.dataset.a==='tog'){const k=+b.dataset.k;if(!it[k])return;it[k].done=!it[k].done;const c=costs.find(c=>c.id===costStore()+'_'+month());if(c)c.items=it;renderCosts();saveCosts(it);return}
+  if(b.dataset.a==='copy'){const p=costs.find(c=>c.id===costStore()+'_'+prevMonth(month()));if(!p)return;saveCosts(p.items.map(x=>({name:x.name,amt:x.amt,note:x.note||'',done:false}))).then(()=>say('지난달 항목을 가져왔어요. 금액이 다르면 항목 수정에서 고쳐주세요.'));return}
   if(b.dataset.a==='add'){const n=row.querySelector('[data-f=name]').value.trim();if(!n){say('항목 이름을 적어주세요.');return}it.push({name:n,amt:numIn(row.querySelector('[data-f=amt]').value),note:'',done:false});saveCosts(it);return}
   if(b.dataset.a==='del'){if(b.dataset.c){it.splice(+row.dataset.k,1);saveCosts(it)}else{b.dataset.c=1;b.textContent='삭제?';b.style.width='auto';b.style.color='var(--red)'}}});
 function renderLedger(){
