@@ -230,7 +230,7 @@ details.o .in{padding:0 16px 16px}
       <div class="scroll" id="dTable" style="margin-top:12px"></div>
       <div class="tot" id="dTot"></div>
       <div class="row" style="justify-content:flex-end">
-        <button class="g" id="dLow">부족한 재고 담기</button>
+        <button class="g" id="dLow">필요한 재고 담기</button>
         <button class="g" id="dClear">비우기</button>
         <button class="p" id="dSave">발주서 저장</button>
       </div>
@@ -511,11 +511,11 @@ $('dTable').addEventListener('click',e=>{const b=e.target.closest('button');if(!
   if(b.dataset.a==='+')i.q++;if(b.dataset.a==='-')i.q=Math.max(1,i.q-1);if(b.dataset.a==='x')draft.items.splice(k,1);renderDraft()});
 $('dTable').addEventListener('change',e=>{if(e.target.tagName!=='INPUT')return;const k=+e.target.closest('tr').dataset.k;draft.items[k].q=Math.max(1,+e.target.value||1);renderDraft()});
 $('dLow').addEventListener('click',()=>{
-  const low=inv.filter(i=>i.store===draft.store&&(+i.qty||0)<=(+i.min||0));
-  if(!low.length){say(S[draft.store]+'에 최소 수량 아래로 내려간 재고가 없어요.');return}
+  const low=inv.filter(i=>i.store===draft.store&&stOf(i)==='need');
+  if(!low.length){say(S[draft.store]+'에 필요로 표시된 재고가 없어요.');return}
   const miss=[];let n=0;
   for(const i of low){const c=findCat(i.name);if(!c){miss.push(i.name);continue}const q=Math.max(1,(+i.min||0)+1-(+i.qty||0));const ex=draft.items.find(x=>x.n===c.n);if(ex)ex.q=Math.max(ex.q,q);else draft.items.push({n:c.n,ml:c.ml,p:c.p,q});n++}
-  renderDraft();say(`부족한 재고 ${n}개를 담았어요.`+(miss.length?` 금액표에 없는 것: ${miss.join(', ')}`:''));
+  renderDraft();say(`필요한 재고 ${n}개를 담았어요.`+(miss.length?` 금액표에 없는 것: ${miss.join(', ')}`:''));
 });
 $('dClear').addEventListener('click',()=>{draft={store:draft.store,date:today(),memo:'',items:[]};renderDraft()});
 $('dSave').addEventListener('click',async()=>{
