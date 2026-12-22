@@ -316,6 +316,7 @@ details.o .in{padding:0 16px 16px}
     <h2>매출·지출</h2>
     <p class="lead">하루 매출과 지출을 적으면 매장별로 한 달 합계가 계산돼요.</p>
 <style>
+.tot{border:1px solid #d9b46a;grid-column:1/-1}.tot>b{font-size:18px}.tg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}.tg div{background:var(--bg);border-radius:10px;padding:8px 10px}.tg small{display:block;font-size:12px;color:var(--mute)}.tg b{font-family:"Space Grotesk",sans-serif;font-size:18px}.tg b.neg{color:var(--red)}@media(max-width:420px){.tg b{font-size:15px}}
 .cost{border:1px solid #d9b46a;border-radius:16px;padding:14px 16px;margin-bottom:18px;background:var(--soft)}
 .cost h3{margin:0;font-size:19px}
 .ch{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
@@ -690,7 +691,12 @@ function renderLedger(){
   const rows=ledger.filter(l=>inStore(l.store)&&(l.date||'').startsWith(m)).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.ts||0)-(a.ts||0));
   const tot=(s,t)=>rows.filter(l=>l.store===s&&l.type===t).reduce((a,l)=>a+(+l.amt||0),0);
   const max=Math.max(1,...ss.flatMap(s=>[tot(s,'매출'),tot(s,'지출')]));
-  $('lSum').innerHTML=ss.map(s=>{const a=tot(s,'매출'),b=tot(s,'지출');return `<div class="card"><b>${S[s]}</b><div class="row" style="margin-top:10px;gap:10px"><span style="flex:0 0 40px" class="meta">매출</span><div class="bar m" style="flex:1"><i style="width:${a/max*100}%"></i></div><span class="num" style="flex:0 0 auto"><b>${won(a)}</b></span></div><div class="row" style="margin-top:6px;gap:10px"><span style="flex:0 0 40px" class="meta">지출</span><div class="bar" style="flex:1"><i style="width:${b/max*100}%"></i></div><span class="num" style="flex:0 0 auto">${won(b)}</span></div><div class="big" style="margin-top:10px;font-size:26px">${won(a-b)}원 <span class="meta" style="font-family:inherit">남은 돈</span></div></div>`}).join('');
+  const all=ledger.filter(l=>inStore(l.store)&&ss.includes(l.store));
+  const tsum=(arr,t)=>arr.filter(l=>l.type===t).reduce((x,l)=>x+(+l.amt||0),0);
+  const yr=m.slice(0,4),yArr=all.filter(l=>(l.date||'').startsWith(yr));
+  const mA=ss.reduce((x,s)=>x+tot(s,'매출'),0),mB=ss.reduce((x,s)=>x+tot(s,'지출'),0);
+  const totHtml=`<div class="card tot"><b>${ss.length>1?'두 매장 총 매출':S[ss[0]]+' 총 매출'}</b><div class="tg"><div><small>${+m.slice(5)}월 총 매출</small><b>${won(mA)}</b></div><div><small>${+m.slice(5)}월 총 지출</small><b>${won(mB)}</b></div><div><small>${+m.slice(5)}월 남은 돈</small><b class="${mA-mB<0?'neg':''}">${won(mA-mB)}</b></div><div><small>${yr}년 누적 매출</small><b>${won(tsum(yArr,'매출'))}</b></div><div><small>${yr}년 누적 지출</small><b>${won(tsum(yArr,'지출'))}</b></div><div><small>지금까지 총 매출</small><b>${won(tsum(all,'매출'))}</b></div></div></div>`;
+  $('lSum').innerHTML=totHtml+ss.map(s=>{const a=tot(s,'매출'),b=tot(s,'지출');return `<div class="card"><b>${S[s]}</b><div class="row" style="margin-top:10px;gap:10px"><span style="flex:0 0 40px" class="meta">매출</span><div class="bar m" style="flex:1"><i style="width:${a/max*100}%"></i></div><span class="num" style="flex:0 0 auto"><b>${won(a)}</b></span></div><div class="row" style="margin-top:6px;gap:10px"><span style="flex:0 0 40px" class="meta">지출</span><div class="bar" style="flex:1"><i style="width:${b/max*100}%"></i></div><span class="num" style="flex:0 0 auto">${won(b)}</span></div><div class="big" style="margin-top:10px;font-size:26px">${won(a-b)}원 <span class="meta" style="font-family:inherit">남은 돈</span></div></div>`}).join('');
   $('lTable').innerHTML=rows.length?`<table class="stack"><thead><tr><th>날짜</th><th>매장</th><th>구분</th><th>항목</th><th class="r">금액</th><th>메모</th><th></th></tr></thead><tbody>${rows.map(l=>`<tr data-id="${esc(l.id)}"><td class="num">${esc(l.date)}</td><td>${S[l.store]||''}</td><td><span class="tag ${l.type==='매출'?'m':''}">${esc(l.type)}</span></td><td>${esc(l.cat)}</td><td class="r num"><b>${won(l.amt)}</b></td><td>${esc(l.memo)}</td><td class="r"><button class="g" data-a="del">삭제</button></td></tr>`).join('')}</tbody></table>`:'<div class="empty">이 달에 적은 기록이 없어요.</div>';
 }
 $('lAdd').addEventListener('click',async()=>{
