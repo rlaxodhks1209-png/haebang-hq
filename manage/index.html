@@ -330,6 +330,7 @@ details.o .in{padding:0 16px 16px}
 .cn2 small{font-size:12.5px;color:var(--mute)}
 .cam{font-family:"Space Grotesk",sans-serif;font-size:18px;font-weight:700;white-space:nowrap}
 .cg.paid .cr{opacity:.55}.cg.paid .cn2 b{text-decoration:line-through}
+.cr.iv{cursor:default;grid-template-columns:1fr auto}
 .alldone{text-align:center;font-weight:700;color:#4f9a66;margin:14px 0 0}
 .cost .sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
 .cost .sum div{background:var(--bg);border-radius:10px;padding:8px 10px}
@@ -350,6 +351,7 @@ details.o .in{padding:0 16px 16px}
 .ci.new{background:color-mix(in srgb,#d9b46a 10%,transparent);border-radius:10px;padding:8px;border-top:0;margin-top:6px}
 </style>
     <div class="cost" id="costBox"></div>
+    <div class="cost" id="invBox"></div>
     <div class="card">
       <div class="row">
         <input id="lDate" type="date" aria-label="날짜">
@@ -659,8 +661,29 @@ $('costBox').addEventListener('click',e=>{const b=e.target.closest('button[data-
   if(b.dataset.a==='copy'){const p=costs.find(c=>c.id===costStore()+'_'+prevMonth(month()));if(!p)return;saveCosts(p.items.map(x=>({name:x.name,amt:x.amt,note:x.note||'',done:false}))).then(()=>say('지난달 항목을 가져왔어요. 금액이 다르면 항목 수정에서 고쳐주세요.'));return}
   if(b.dataset.a==='add'){const n=row.querySelector('[data-f=name]').value.trim();if(!n){say('항목 이름을 적어주세요.');return}it.push({name:n,amt:numIn(row.querySelector('[data-f=amt]').value),note:'',done:false});saveCosts(it);return}
   if(b.dataset.a==='del'){if(b.dataset.c){it.splice(+row.dataset.k,1);saveCosts(it)}else{b.dataset.c=1;b.textContent='삭제?';b.style.width='auto';b.style.color='var(--red)'}}});
+let invest=[],invEdit=false;
+function renderInvest(){
+  const doc=invest.find(x=>x.id==='s2')||{items:[]},it=doc.items||[];
+  const ins=it.map((x,k)=>[x,k]).filter(([x])=>x.kind==='in'),outs=it.map((x,k)=>[x,k]).filter(([x])=>x.kind!=='in');
+  const tin=ins.reduce((a,[x])=>a+(+x.amt||0),0),tout=outs.reduce((a,[x])=>a+(+x.amt||0),0);
+  const row=([x,k])=>`<div class="cr iv"><span class="cn2"><b>${esc(x.name)}</b>${x.note?`<small>${esc(x.note)}</small>`:''}</span><span class="cam num">${won(x.amt)}</span></div>`;
+  const ed=([x,k])=>`<div class="ci" data-k="${k}"><div class="cn"><input data-f="name" value="${esc(x.name)}" aria-label="항목"><input data-f="note" value="${esc(x.note||'')}" placeholder="메모" aria-label="메모"></div><input class="ca" data-f="amt" inputmode="numeric" value="${x.amt?won(x.amt):''}" aria-label="${esc(x.name)} 금액"><button class="g x" data-a="del" aria-label="${esc(x.name)} 삭제">✕</button></div>`;
+  const add=kind=>`<div class="ci new" data-kind="${kind}"><div class="cn"><input data-f="name" placeholder="${kind==='in'?'+ 들어온 돈 (예: 대출)':'+ 쓴 돈 (예: 간판)'}"></div><input class="ca" data-f="amt" inputmode="numeric" placeholder="금액"><button class="p" data-a="add">추가</button></div>`;
+  $('invBox').innerHTML=`<div class="ch"><div><h3>2호점 투자 비용</h3><small class="meta">구월동 · 지금까지 들어간 돈</small></div><button class="g" data-a="mode">${invEdit?'완료':'항목 수정'}</button></div>
+  <div class="sum"><div><small>모은 돈</small><b style="color:#4f9a66">${won(tin)}</b></div><div><small>쓴 돈</small><b style="color:var(--red)">${won(tout)}</b></div><div><small>남은 돈</small><b>${won(tin-tout)}</b></div></div>
+  <div class="bar"><i style="width:${tin?Math.min(100,tout/tin*100):0}%;background:var(--red)"></i></div>
+  <div class="cg"><h4>모은 돈 <span>${won(tin)}원</span></h4>${invEdit?ins.map(ed).join('')+add('in'):ins.map(row).join('')||'<p class="meta">없음</p>'}</div>
+  <div class="cg"><h4>쓴 돈 <span>${outs.length}건 · ${won(tout)}원</span></h4>${invEdit?outs.map(ed).join('')+add('out'):outs.map(row).join('')||'<p class="meta">없음</p>'}</div>`;
+}
+async function saveInvest(items){await db.doc('invest/s2').set({store:'s2',items}).catch(fail)}
+const curInv=()=>JSON.parse(JSON.stringify(invest.find(x=>x.id==='s2')?.items||[]));
+$('invBox').addEventListener('change',e=>{const row=e.target.closest('.ci');if(!row||row.classList.contains('new'))return;const k=+row.dataset.k,it=curInv(),f=e.target.dataset.f;if(!it[k])return;it[k][f]=f==='amt'?numIn(e.target.value):e.target.value.trim();saveInvest(it)});
+$('invBox').addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b)return;const row=b.closest('.ci'),it=curInv();
+  if(b.dataset.a==='mode'){invEdit=!invEdit;renderInvest();return}
+  if(b.dataset.a==='add'){const n=row.querySelector('[data-f=name]').value.trim();if(!n){say('항목 이름을 적어주세요.');return}it.push({name:n,amt:numIn(row.querySelector('[data-f=amt]').value),note:'',kind:row.dataset.kind});saveInvest(it);return}
+  if(b.dataset.a==='del'){if(b.dataset.c){it.splice(+row.dataset.k,1);saveInvest(it)}else{b.dataset.c=1;b.textContent='삭제?';b.style.width='auto';b.style.color='var(--red)'}}});
 function renderLedger(){
-  renderCosts();
+  renderCosts();renderInvest();
   const m=month();const ss=store==='all'?['s1','s2']:[store];
   const rows=ledger.filter(l=>inStore(l.store)&&(l.date||'').startsWith(m)).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.ts||0)-(a.ts||0));
   const tot=(s,t)=>rows.filter(l=>l.store===s&&l.type===t).reduce((a,l)=>a+(+l.amt||0),0);
@@ -688,8 +711,8 @@ async function call(action,extra){
   const r=await fetch(API,{method:'POST',body:JSON.stringify(Object.assign({pin,action},extra||{}))});
   const j=await r.json();if(!j.ok)throw new Error(j.error||'서버 오류');return j;
 }
-const COLS={inventory:a=>inv=a,orders:a=>orders=a,recipes:a=>recipes=a,ledger:a=>ledger=a,schedule:a=>sched=a,costs:a=>costs=a};
-const listOf={inventory:()=>inv,orders:()=>orders,recipes:()=>recipes,ledger:()=>ledger,schedule:()=>sched,costs:()=>costs};
+const COLS={inventory:a=>inv=a,orders:a=>orders=a,recipes:a=>recipes=a,ledger:a=>ledger=a,schedule:a=>sched=a,costs:a=>costs=a,invest:a=>invest=a};
+const listOf={inventory:()=>inv,orders:()=>orders,recipes:()=>recipes,ledger:()=>ledger,schedule:()=>sched,costs:()=>costs,invest:()=>invest};
 function apply(c,id,d){
   if(c==='catalog'){cat=d?.items||[];drawCat();return}
   const a=listOf[c]().filter(x=>x.id!==id);if(d)a.push({...d,id});COLS[c](a);renderAll();
@@ -700,7 +723,7 @@ db={doc:p=>{const[c,id]=p.split('/');return{
 function drawCat(){$('catList').innerHTML=cat.map(c=>`<option value="${esc(c.n)}">${esc(c.ml)}ml · ${won(c.p)}원</option>`).join('')}
 async function load(){
   const j=await call('all');
-  cat=j.catalog||[];inv=j.inventory||[];orders=j.orders||[];recipes=j.recipes||[];ledger=j.ledger||[];sched=j.schedule||[];costs=j.costs||[];
+  cat=j.catalog||[];inv=j.inventory||[];orders=j.orders||[];recipes=j.recipes||[];ledger=j.ledger||[];sched=j.schedule||[];costs=j.costs||[];invest=j.invest||[];
   drawCat();renderAll();
   if(!cat.length&&!recipes.length&&j.role==='owner')$('seedBox').classList.remove('hide');
 }
@@ -716,11 +739,11 @@ $('loginForm').addEventListener('submit',async e=>{
     $('login').classList.add('hide');$('pinIn').value='';$('loginMsg').textContent='';setRole(j.role,j.store);await load();
   }catch(err){$('loginMsg').textContent=API?'들어갈 수 없어요: '+err.message:'서버 주소를 넣어주세요.'}
 });
-$('logout').addEventListener('click',()=>{pin='';try{localStorage.removeItem('hb-pin')}catch(_){}inv=[];orders=[];recipes=[];ledger=[];sched=[];costs=[];cat=[];renderAll();$('login').classList.remove('hide')});
+$('logout').addEventListener('click',()=>{pin='';try{localStorage.removeItem('hb-pin')}catch(_){}inv=[];orders=[];recipes=[];ledger=[];sched=[];costs=[];invest=[];cat=[];renderAll();$('login').classList.remove('hide')});
 $('seedBtn').addEventListener('click',async()=>{
   $('seedBtn').disabled=true;try{await call('seed');$('seedBox').classList.add('hide');await load();say('금액표·레시피·2호점 첫 발주를 넣었어요.')}catch(e){fail(e);$('seedBtn').disabled=false}
 });
-const busy=()=>editCard||document.activeElement?.closest?.('.se,.rc.editing,.it.open,#draft,#costBox');
+const busy=()=>editCard||document.activeElement?.closest?.('.se,.rc.editing,.it.open,#draft,#costBox,#invBox');
 setInterval(()=>{if(pin&&!document.hidden&&!busy()&&$('login').classList.contains('hide'))load().catch(()=>{})},60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&pin&&$('login').classList.contains('hide'))load().catch(()=>{})});
 
