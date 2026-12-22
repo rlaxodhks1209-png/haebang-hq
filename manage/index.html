@@ -93,7 +93,7 @@ td.r,th.r{text-align:right}
 .how strong{color:var(--ink);font-weight:600}
 .alt{font-size:13px;font-weight:700;color:#d9b46a;margin-top:4px}
 .badges{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
-.taste{margin:0;font-size:14.5px;line-height:1.45;color:#f0d391;background:color-mix(in srgb,#d9b46a 12%,transparent);border-radius:8px;padding:6px 10px}
+.taste{margin:0;font-size:14.5px;line-height:1.55;white-space:pre-line;color:#f0d391;background:color-mix(in srgb,#d9b46a 12%,transparent);border-radius:8px;padding:6px 10px}
 .taste::before{content:'맛 · ';font-weight:700}
 .rc.editing{border-color:#d9b46a;gap:8px}
 .rc.editing label{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--mute);flex:none}
@@ -561,7 +561,7 @@ function fmtR(b){
     return (i?'<div class="alt">또는</div>':'')+(ing.length?`<ul class="ing">${ing.map(([n,a])=>`<li><span>${esc(n)}</span><b>${esc(a)}</b></li>`).join('')}</ul>`:'')+(rest?`<div class="how">${how}</div>`:'');
   }).join('');
 }
-function editHtml(r){return `<div class="rc editing" data-id="${esc(r.id)}"><label>이름<input data-f="n" value="${esc(r.n)}"></label><div class="row"><label>잔<input data-f="glass" value="${esc(r.glass||'')}"></label><label>도수<input data-f="abv" value="${esc(r.abv||'')}"></label></div><label>분류<input data-f="g" list="grpList" value="${esc(r.g||'')}"></label><label>맛<input data-f="taste" value="${esc(r.taste||'')}" placeholder="예: 새콤달콤, 가볍게"></label><label>재료·만드는 법<textarea data-f="b" rows="4">${esc(r.b||'')}</textarea></label><div class="row" style="justify-content:flex-end"><button class="g" data-a="del">삭제</button><button class="g" data-a="cancel">취소</button><button class="p" data-a="save">저장</button></div></div>`}
+function editHtml(r){return `<div class="rc editing" data-id="${esc(r.id)}"><label>이름<input data-f="n" value="${esc(r.n)}"></label><div class="row"><label>잔<input data-f="glass" value="${esc(r.glass||'')}"></label><label>도수<input data-f="abv" value="${esc(r.abv||'')}"></label></div><label>분류<input data-f="g" list="grpList" value="${esc(r.g||'')}"></label><label>맛<textarea data-f="taste" rows="4" placeholder="예: 새콤달콤, 가볍게">${esc(r.taste||'')}</textarea></label><label>재료·만드는 법<textarea data-f="b" rows="4">${esc(r.b||'')}</textarea></label><div class="row" style="justify-content:flex-end"><button class="g" data-a="del">삭제</button><button class="g" data-a="cancel">취소</button><button class="p" data-a="save">저장</button></div></div>`}
 function renderRecipes(){
   const groups=['전체',...new Set(recipes.slice().sort((a,b)=>(a.o??999)-(b.o??999)).map(r=>r.g||'기타'))];
   $('rChips').innerHTML=groups.map(g=>`<button data-g="${esc(g)}" aria-pressed="${g===rGroup}">${esc(g)}</button>`).join('');
