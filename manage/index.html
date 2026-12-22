@@ -41,6 +41,7 @@ h1 img{width:52px;height:52px;vertical-align:middle;margin-right:10px;border-rad
 .stores button[aria-pressed=true]{background:#d9b46a;color:#0f0b09;border-color:#d9b46a}
 nav{max-width:1240px;margin:0 auto;padding:12px 16px 0;display:flex;gap:4px;overflow-x:auto}
 nav a{flex:none;color:inherit;text-decoration:none;padding:10px 14px;border-radius:10px 10px 0 0;font-weight:600;opacity:.7}
+@media(max-width:480px){nav{gap:0;padding:10px 8px 0}nav a{padding:10px 9px;font-size:15px}}
 nav a[aria-current=page]{background:var(--bg);color:var(--ink);opacity:1}
 main{max-width:1240px;margin:0 auto;padding:24px 16px 64px}
 #status{font-size:14px;color:var(--mute);margin:0 0 12px}
@@ -113,7 +114,7 @@ details.o{border:1px solid var(--line);border-radius:14px;margin-bottom:10px}
 details.o summary{cursor:pointer;padding:14px 16px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;list-style:none}
 details.o summary::-webkit-details-marker{display:none}
 details.o .in{padding:0 16px 16px}
-.tot{display:flex;flex-wrap:wrap;gap:6px 20px;justify-content:flex-end;padding:12px 0;font-size:15px}
+.tot{display:flex;flex-wrap:wrap;gap:6px 20px;justify-content:flex-end;padding:12px 0;font-size:15px}.tot:empty{display:none}
 .tot b{font-size:20px}
 .hide{display:none!important}
 @media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute);font-size:13px}.stack td:empty{display:none}.stack .qty{justify-content:flex-start}}
@@ -203,7 +204,7 @@ details.o .in{padding:0 16px 16px}
     <h2>재고</h2>
     <p class="lead">오른쪽에서 <b style="color:#4f9a66">여유</b> · <b style="color:#e0a63a">보통</b> · <b style="color:var(--red)">필요</b>를 골라요. 이름을 누르면 수량을 바꿀 수 있어요.</p>
     <div class="row">
-      <input id="invAdd" list="catList" placeholder="품목 추가 (금액표에서 검색)">
+      <input id="invAdd" list="catList" placeholder="+ 품목 추가">
       <input id="invAddQty" type="number" min="0" value="1" style="flex:0 0 90px" aria-label="수량">
       <button class="p" id="invAddBtn">추가</button>
     </div>
@@ -316,7 +317,7 @@ details.o .in{padding:0 16px 16px}
     <h2>매출·지출</h2>
     <p class="lead">하루 매출과 지출을 적으면 매장별로 한 달 합계가 계산돼요.</p>
 <style>
-.tot{border:1px solid #d9b46a;grid-column:1/-1}.tot>b{font-size:18px}.tg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}.tg div{background:var(--bg);border-radius:10px;padding:8px 10px}.tg small{display:block;font-size:12px;color:var(--mute)}.tg b{font-family:"Space Grotesk",sans-serif;font-size:18px}.tg b.neg{color:var(--red)}@media(max-width:420px){.tg b{font-size:15px}}
+.ltot{border:1px solid #d9b46a;grid-column:1/-1}.ltot>b{font-size:18px}.tg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}.tg div{background:var(--bg);border-radius:10px;padding:8px 10px}.tg small{display:block;font-size:12px;color:var(--mute)}.tg b{font-family:"Space Grotesk",sans-serif;font-size:18px}.tg b.neg{color:var(--red)}@media(max-width:420px){.tg b{font-size:15px}}
 .cost{border:1px solid #d9b46a;border-radius:16px;padding:14px 16px;margin-bottom:18px;background:var(--soft)}
 .cost h3{margin:0;font-size:19px}
 .ch{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
@@ -424,7 +425,7 @@ function renderHome(){
     const sales=sum(s,'매출'),cost=sum(s,'지출');
     cards+=`<div class="card m"><div class="k">${S[s]} 이번 달 매출</div><div class="big">${won(sales)}원</div><div class="k" style="margin-top:6px">지출 ${won(cost)}원 · 남은 돈 <b>${won(sales-cost)}원</b></div></div>`;
     const low=lowOf(s).length,cnt=inv.filter(i=>i.store===s).length;
-    cards+=`<div class="card"><div class="k">${S[s]} 재고</div><div class="big">${cnt}<span style="font-size:18px"> 품목</span></div><div style="margin-top:6px">${low?`<span class="tag red">필요 ${low}개</span>`:'<span class="tag">모두 여유</span>'}</div></div>`;
+    cards+=`<div class="card"><div class="k">${S[s]} 재고</div><div class="big">${cnt}<span style="font-size:18px"> 품목</span></div><div style="margin-top:6px">${!cnt?'<span class="tag">술이 오면 발주에서 입고 누르기</span>':low?`<span class="tag red">필요 ${low}개</span>`:'<span class="tag">모두 여유</span>'}</div></div>`;
   }
   $('homeCards').innerHTML=cards;
   const pending=orders.filter(o=>inStore(o.store)&&o.status!=='입고완료');
@@ -640,9 +641,12 @@ const prevMonth=m=>{const [y,mo]=m.split('-').map(Number);const d=new Date(y,mo-
 const S2_FROM='2027-01';const cMonth=()=>{const m=month();return costStore()==='s2'&&m<S2_FROM?S2_FROM:m};
 function renderCosts(){
   const st=costStore(),m=cMonth(),id=st+'_'+m,doc=costs.find(c=>c.id===id),items=doc?.items||[];
-  const tot=items.reduce((a,x)=>a+(+x.amt||0),0),done=items.filter(x=>x.done).reduce((a,x)=>a+(+x.amt||0),0);
+  const sales=ledger.filter(l=>l.store===st&&l.type==='매출'&&(l.date||'').startsWith(m)).reduce((a,l)=>a+(+l.amt||0),0);
+  const pct=x=>{const r=/(\d+(?:\.\d+)?)\s*(?:프로|%)/.exec((x.name||'')+' '+(x.note||''));return r?+r[1]:0};
+  const amtOf=x=>+x.amt||(pct(x)?Math.round(sales*pct(x)/100):0);
+  const tot=items.reduce((a,x)=>a+amtOf(x),0),done=items.filter(x=>x.done).reduce((a,x)=>a+amtOf(x),0);
   const prev=costs.find(c=>c.id===st+'_'+prevMonth(m));
-  const row=(x,k)=>`<button class="cr${x.done?' done':''}" data-k="${k}" data-a="tog" aria-pressed="${!!x.done}"><span class="ck" aria-hidden="true">${x.done?'✓':''}</span><span class="cn2"><b>${esc(x.name)}</b>${x.note?`<small>${esc(x.note)}</small>`:''}</span><span class="cam num">${x.amt?won(x.amt):'—'}</span></button>`;
+  const row=(x,k)=>`<button class="cr${x.done?' done':''}" data-k="${k}" data-a="tog" aria-pressed="${!!x.done}"><span class="ck" aria-hidden="true">${x.done?'✓':''}</span><span class="cn2"><b>${esc(x.name)}</b>${x.note?`<small>${esc(x.note)}</small>`:''}</span><span class="cam num">${x.amt?won(x.amt):pct(x)?`${won(amtOf(x))}<small style="display:block;font-size:11px;font-weight:500;color:var(--mute)">매출 ${pct(x)}% 자동</small>`:'—'}</span></button>`;
   const todo=items.map((x,k)=>[x,k]).filter(([x])=>!x.done),paid=items.map((x,k)=>[x,k]).filter(([x])=>x.done);
   const view=items.length?`${todo.length?`<div class="cg"><h4>낼 것 <span>${todo.length}개 · ${won(tot-done)}원</span></h4>${todo.map(([x,k])=>row(x,k)).join('')}</div>`:'<p class="alldone">이번 달 다 냈어요 👏</p>'}${paid.length?`<div class="cg paid"><h4>낸 것 <span>${paid.length}개 · ${won(done)}원</span></h4>${paid.map(([x,k])=>row(x,k)).join('')}</div>`:''}`
     :`<div class="empty">${+m.slice(5)}월 차감비가 아직 없어요.${prev?.items?.length?`<br><button class="p" data-a="copy" style="margin-top:10px">${+prevMonth(m).slice(5)}월 항목 그대로 가져오기 (${prev.items.length}개)</button>`:''}</div>`;
@@ -696,7 +700,7 @@ function renderLedger(){
   const tsum=(arr,t)=>arr.filter(l=>l.type===t).reduce((x,l)=>x+(+l.amt||0),0);
   const yr=m.slice(0,4),yArr=all.filter(l=>(l.date||'').startsWith(yr));
   const mA=ss.reduce((x,s)=>x+tot(s,'매출'),0),mB=ss.reduce((x,s)=>x+tot(s,'지출'),0);
-  const totHtml=`<div class="card tot"><b>${ss.length>1?'두 매장 총 매출':S[ss[0]]+' 총 매출'}</b><div class="tg"><div><small>${+m.slice(5)}월 총 매출</small><b>${won(mA)}</b></div><div><small>${+m.slice(5)}월 총 지출</small><b>${won(mB)}</b></div><div><small>${+m.slice(5)}월 남은 돈</small><b class="${mA-mB<0?'neg':''}">${won(mA-mB)}</b></div><div><small>${yr}년 누적 매출</small><b>${won(tsum(yArr,'매출'))}</b></div><div><small>${yr}년 누적 지출</small><b>${won(tsum(yArr,'지출'))}</b></div><div><small>지금까지 총 매출</small><b>${won(tsum(all,'매출'))}</b></div></div></div>`;
+  const totHtml=`<div class="card ltot"><b>${ss.length>1?'두 매장 총 매출':S[ss[0]]+' 총 매출'}</b><div class="tg"><div><small>${+m.slice(5)}월 총 매출</small><b>${won(mA)}</b></div><div><small>${+m.slice(5)}월 총 지출</small><b>${won(mB)}</b></div><div><small>${+m.slice(5)}월 남은 돈</small><b class="${mA-mB<0?'neg':''}">${won(mA-mB)}</b></div><div><small>${yr}년 누적 매출</small><b>${won(tsum(yArr,'매출'))}</b></div><div><small>${yr}년 누적 지출</small><b>${won(tsum(yArr,'지출'))}</b></div><div><small>지금까지 총 매출</small><b>${won(tsum(all,'매출'))}</b></div></div></div>`;
   $('lSum').innerHTML=totHtml+ss.map(s=>{const a=tot(s,'매출'),b=tot(s,'지출');return `<div class="card"><b>${S[s]}</b><div class="row" style="margin-top:10px;gap:10px"><span style="flex:0 0 40px" class="meta">매출</span><div class="bar m" style="flex:1"><i style="width:${a/max*100}%"></i></div><span class="num" style="flex:0 0 auto"><b>${won(a)}</b></span></div><div class="row" style="margin-top:6px;gap:10px"><span style="flex:0 0 40px" class="meta">지출</span><div class="bar" style="flex:1"><i style="width:${b/max*100}%"></i></div><span class="num" style="flex:0 0 auto">${won(b)}</span></div><div class="big" style="margin-top:10px;font-size:26px">${won(a-b)}원 <span class="meta" style="font-family:inherit">남은 돈</span></div></div>`}).join('');
   $('lTable').innerHTML=rows.length?`<table class="stack"><thead><tr><th>날짜</th><th>매장</th><th>구분</th><th>항목</th><th class="r">금액</th><th>메모</th><th></th></tr></thead><tbody>${rows.map(l=>`<tr data-id="${esc(l.id)}"><td class="num">${esc(l.date)}</td><td>${S[l.store]||''}</td><td><span class="tag ${l.type==='매출'?'m':''}">${esc(l.type)}</span></td><td>${esc(l.cat)}</td><td class="r num"><b>${won(l.amt)}</b></td><td>${esc(l.memo)}</td><td class="r"><button class="g" data-a="del">삭제</button></td></tr>`).join('')}</tbody></table>`:'<div class="empty">이 달에 적은 기록이 없어요.</div>';
 }
