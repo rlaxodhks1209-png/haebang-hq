@@ -44,6 +44,7 @@ nav a{flex:none;color:inherit;text-decoration:none;padding:10px 14px;border-radi
 nav a[aria-current=page]{background:var(--bg);color:var(--ink);opacity:1}
 main{max-width:1240px;margin:0 auto;padding:24px 16px 64px}
 #status{font-size:14px;color:var(--mute);margin:0 0 12px}
+.scoped #stores{display:none!important}
 .staff nav a[href="#home"],.staff nav a[href="#ledger"],.staff nav a[href="#orders"],.staff #dLow,.staff #stores,.staff #rNew,.staff #rForm,.staff .adm{display:none!important}.staff .rc{cursor:default}
 </style>
 <header>
@@ -120,7 +121,7 @@ details.o .in{padding:0 16px 16px}
 <div id="login" class="hide">
   <form id="loginForm">
     <img src="logo.png" alt="해방 혼술바" style="width:120px;height:120px;border-radius:50%;display:block;margin:0 auto 12px"><h1 style="font-size:30px;text-align:center">해방 <span>매장 관리</span></h1>
-    <p>비밀번호를 넣어주세요. 사장님 비밀번호면 전부, 직원 비밀번호면 재고·레시피만 보여요.</p>
+    <p>비밀번호를 넣어주세요. 비밀번호에 따라 보이는 매장과 메뉴가 달라요.</p>
     <label id="apiRow">서버 주소<input id="apiIn" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off"></label>
     <label>비밀번호<input id="pinIn" type="password" inputmode="numeric" autocomplete="current-password" required></label>
     <button class="p" style="width:100%;margin-top:10px">들어가기</button>
@@ -387,7 +388,7 @@ const sup=p=>Math.round(p/1.1);
 
 let store='all';try{store=localStorage.getItem('hb-store')||'all'}catch(e){}
 let db,cat=[],inv=[],orders=[],recipes=[],ledger=[],rGroup='전체',editR=null;
-let staff=false;
+let staff=false,scoped=null;
 let draft={store:'s2',date:today(),memo:'',items:[]};
 
 /* store switch */
@@ -663,6 +664,7 @@ $('costBox').addEventListener('click',e=>{const b=e.target.closest('button[data-
   if(b.dataset.a==='del'){if(b.dataset.c){it.splice(+row.dataset.k,1);saveCosts(it)}else{b.dataset.c=1;b.textContent='삭제?';b.style.width='auto';b.style.color='var(--red)'}}});
 let invest=[],invEdit=false;
 function renderInvest(){
+  $('invBox').classList.toggle('hide',!!scoped&&scoped!=='s2');
   const doc=invest.find(x=>x.id==='s2')||{items:[]},it=doc.items||[];
   const ins=it.map((x,k)=>[x,k]).filter(([x])=>x.kind==='in'),outs=it.map((x,k)=>[x,k]).filter(([x])=>x.kind!=='in');
   const tin=ins.reduce((a,[x])=>a+(+x.amt||0),0),tout=outs.reduce((a,[x])=>a+(+x.amt||0),0);
@@ -727,7 +729,7 @@ async function load(){
   drawCat();renderAll();
   if(!cat.length&&!recipes.length&&j.role==='owner')$('seedBox').classList.remove('hide');
 }
-function setRole(r,s){staff=r!=='owner';if(staff&&S[s]){store=s;drawStores()}document.body.classList.toggle('staff',staff);$('who').textContent=staff?(S[s]||'')+' 직원':'사장님';if(staff)$('rForm').classList.add('hide');route();renderRecipes()}
+function setRole(r,s){staff=r!=='owner';scoped=S[s]?s:null;if(scoped){store=s;drawStores()}document.body.classList.toggle('staff',staff);document.body.classList.toggle('scoped',!!scoped);$('who').textContent=staff?(S[s]||'')+' 직원':(scoped?S[s]+' 사장님':'사장님');if(staff)$('rForm').classList.add('hide');route();renderRecipes()}
 
 /* login */
 $('apiRow').classList.toggle('hide',!!API_DEFAULT);$('apiIn').value=API;
