@@ -395,16 +395,16 @@ h1{font-size:30px}h2{font-size:20px;margin:40px 0 12px;padding-top:18px;border-t
         </div></div>
       <div class="field"><label for="hobby">취미 <i>*</i></label><input id="hobby" name="hobby" type="text" maxlength="40" required></div>
       <div class="field"><label for="ideal">이상형 <i>*</i></label><textarea id="ideal" name="ideal" maxlength="80" required></textarea></div>
-      <div class="field" id="verifyBox" hidden><span class="legend">본인 확인 <i>*</i> <small style="font-weight:400;color:var(--muted)">남성분만</small></span>
-        <div class="hint" style="margin:0 0 8px">인스타 아이디를 적거나, 인스타가 없으면 본인 사진을 올려 주세요. 둘 중 하나만 있으면 돼요. 다른 참가자에게는 보여 주지 않아요.</div>
+      <div class="field" id="verifyBox" hidden><span class="legend" id="vLegM">본인 확인 <i>*</i> <small style="font-weight:400;color:var(--muted)">남성분</small></span><span class="legend" id="vLegF" hidden>인스타그램 아이디 <small style="font-weight:400;color:var(--muted)">(선택 · 사진은 안 받아요)</small></span>
+        <div class="hint" id="vHintM" style="margin:0 0 8px">인스타 아이디를 적거나, 인스타가 없으면 본인 사진을 올려 주세요. 둘 중 하나만 있으면 돼요. 다른 참가자에게는 보여 주지 않아요.</div>
         <label for="insta" style="font-weight:500;font-size:14px;color:var(--muted)">인스타그램 아이디</label>
         <input id="insta" name="insta" type="text" maxlength="40" placeholder="인스타그램 아이디" autocapitalize="off">
-        <div class="photo">
+        <div class="photo" id="vPhoto">
           <input id="photo" type="file" accept="image/*" hidden>
           <button type="button" class="btn ghost" id="photoBtn">📷 본인 사진 올리기</button>
           <div class="pv" id="pv" hidden><img id="pvImg" alt="올린 사진 미리보기"><button type="button" id="pvDel" aria-label="사진 빼기">✕ 빼기</button></div>
         </div>
-        <div class="hint">얼굴이 잘 보이는 최근 사진 1장</div>
+        <div class="hint" id="vPhotoHint">얼굴이 잘 보이는 최근 사진 1장</div>
         <p class="wipe" style="margin-top:10px">인스타 아이디와 사진은 사장님만 보고<br><strong>행사 한 달 뒤 모두 지워요</strong></p></div>
     </div>
 
@@ -974,7 +974,7 @@ openTab();
 </script>
 
 <script>
-(function(){var b=document.getElementById('verifyBox');function t(){var g=document.querySelector('input[name="gender"]:checked');b.hidden=!(g&&g.value==='남성');}
+(function(){var b=document.getElementById('verifyBox');function t(){var g=document.querySelector('input[name="gender"]:checked');var m=!!(g&&g.value==='남성');b.hidden=!g;['vLegM','vHintM','vPhoto','vPhotoHint'].forEach(function(i){document.getElementById(i).hidden=!m;});document.getElementById('vLegF').hidden=m;if(!m&&typeof photoData!=='undefined'&&photoData){document.getElementById('pvDel').click();}}
 document.querySelectorAll('input[name="gender"]').forEach(function(r){r.addEventListener('change',t)});t();})();
 </script>
 <!-- 크리스마스 꾸밈 (눈 + 전구) -->
