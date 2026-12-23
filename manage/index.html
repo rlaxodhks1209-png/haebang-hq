@@ -143,6 +143,7 @@ details.o .in{padding:0 16px 16px}
   <section id="v-home">
     <h2 id="homeTitle">이번 달 한눈에</h2>
     <p class="lead" id="homeLead"></p>
+    <div id="openDday" style="display:none;margin:10px 0 0;padding:12px 14px;border-radius:12px;background:linear-gradient(135deg,#2a1c0c,#5c4210);color:#ffe9b8;font-weight:700"></div>
     <form class="card" id="qsForm" style="margin:12px 0 16px;padding:14px;border:1px solid #d9b46a">
       <b style="font-size:17px">오늘 매출 바로 적기</b>
       <div style="display:grid;grid-template-columns:auto 1fr auto;gap:8px;margin-top:10px;align-items:center">
@@ -254,6 +255,7 @@ details.o .in{padding:0 16px 16px}
     </div>
     <div class="sec">
       <h2 style="font-size:20px">발주 기록</h2>
+      <div id="orderSum" class="card" style="margin:0 0 12px;padding:12px 14px;border:1px solid #d9b46a;display:none"></div>
       <div id="orderList"></div>
     </div>
   </section>
@@ -428,6 +430,8 @@ const month=()=>$('lMonth').value||today().slice(0,7);
 
 /* HOME */
 function renderHome(){
+  {const dd=$('openDday'),t=new Date();t.setHours(0,0,0,0);const n=Math.round((new Date(2026,11,31)-t)/864e5);
+   if(dd){if(store!=='s1'&&n>=0){dd.style.display='';dd.innerHTML=n===0?'🎉 오늘 2호점 오픈하는 날이에요!':'2호점 오픈까지 <span style="font-size:22px;color:#ffd27a">'+n+'일</span> 남았어요 <span style="font-weight:400;opacity:.8">· 12월 31일</span>'}else dd.style.display='none'}}
   const m=today().slice(0,7);
   const ss=store==='all'?['s1','s2']:[store];
   $('homeTitle').textContent=(store==='all'?'두 매장':S[store])+' · '+m.replace('-','년 ')+'월';
@@ -546,6 +550,8 @@ $('dSave').addEventListener('click',async()=>{
 });
 function renderOrders(){
   const list=orders.filter(o=>inStore(o.store)).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.ts||0)-(a.ts||0));
+  {const by={};let all=0;list.forEach(o=>{const k=o.supplier||'거래처 없음',t=orderTotal(o);by[k]=(by[k]||0)+t;all+=t});const box=$('orderSum');
+   if(list.length){box.style.display='';box.innerHTML='<b style="font-size:15px">거래처별 발주 합계</b><div style="display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:6px">'+Object.keys(by).map(k=>`<span>${esc(k)} <b class="num">${won(by[k])}원</b></span>`).join('')+`</div><div style="margin-top:8px;padding-top:8px;border-top:1px dashed #d9b46a;display:flex;justify-content:space-between"><span>모두 합쳐서</span><b class="num" style="font-size:18px;color:#8a6a1f">${won(all)}원</b></div>`}else box.style.display='none'}
   if(!list.length){$('orderList').innerHTML='<div class="empty">저장된 발주서가 없어요.</div>';return}
   $('orderList').innerHTML=list.map(o=>{const tag=o.status==='입고완료'?'m':o.status==='발주완료'?'':'red';return `<details class="o" data-id="${esc(o.id)}"><summary><span class="tag ${tag}">${esc(o.status)}</span><b>${S[o.store]||''}</b><span class="meta">${esc(o.date)}</span>${o.supplier?`<span class="tag" style="border-color:#d9b46a;color:#8a6a1f;background:#fbf1d9">${esc(o.supplier)}</span>`:''}<span class="meta">${esc(o.memo||'')}</span><span style="margin-left:auto" class="num"><b>${won(orderTotal(o))}원</b></span></summary><div class="in"><div class="scroll">${itemTable(o.items||[],false)}</div><div class="tot">${totHtml(o.items||[])}</div><div class="row" style="justify-content:flex-end">
   <button class="g" data-a="del">삭제</button><button class="g" data-a="edit">불러와서 고치기</button>${o.status==='발주 전'?'<button data-a="sent">발주 완료로 표시</button>':''}${o.status!=='입고완료'?'<button class="p" data-a="in">입고 처리 → 재고에 더하기</button>':''}</div></div></details>`}).join('');
