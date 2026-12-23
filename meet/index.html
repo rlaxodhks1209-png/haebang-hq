@@ -80,6 +80,7 @@ h1{font-size:30px}h2{font-size:20px;margin:40px 0 12px;padding-top:18px;border-t
 .ok-msg{background:rgba(127,201,154,.12);border:1px solid rgba(127,201,154,.4);color:var(--ok)}
 .danger{background:transparent;color:var(--err);border:1px solid rgba(255,120,120,.4)}
 #tab-admin .card + .card{margin-top:12px}
+.apg{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:18px 0 8px;padding-top:12px;border-top:2px solid rgba(255,255,255,.15)}.apg:first-child{margin-top:4px;border-top:0;padding-top:0}.apg h3{margin:0;font-size:18px}.apcopy{width:auto!important;min-height:38px;padding:0 14px;font-size:14px}
 
 .hero2{position:relative;border-radius:22px;overflow:hidden;border:1px solid var(--line);background:#120d0a}
 .hero2 img{display:block;width:100%;height:auto}
@@ -861,7 +862,21 @@ function drawApplicants(list) {
   const ok = list.filter(a => a.status === '확정');
   drawHeadcount(list);
   $('apSum').textContent = list.length ? ('신청 ' + list.length + '명 (남 ' + cnt('남성') + ' · 여 ' + cnt('여성') + ', 취소 제외) · 확정 ' + ok.length + '명 · 입금 ' + list.filter(a => a.paid).length + '명') : '아직 사이트로 들어온 신청이 없어요.';
-  list.slice().reverse().forEach(a => {
+  const groups = [['여성', '👩 여성'], ['남성', '👨 남성']];
+  groups.forEach(([g, label]) => {
+    const items = list.filter(a => a.g === g);
+    const head = document.createElement('div'); head.className = 'apg';
+    const phones = [...new Set(items.filter(a => !['취소', '기한 지남'].includes(a.status)).map(a => a.phone))];
+    const h = document.createElement('h3'); h.textContent = label + ' ' + phones.length + '명';
+    const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'btn ghost apcopy'; btn.textContent = '번호 한 줄 복사';
+    btn.onclick = async () => { const txt = phones.join(', '); try { await navigator.clipboard.writeText(txt); btn.textContent = '복사했어요 ✓'; } catch (e) { prompt('길게 눌러 복사하세요', txt); } setTimeout(() => btn.textContent = '번호 한 줄 복사', 1800); };
+    head.append(h, btn); box.appendChild(head);
+    if (!items.length) { const p = document.createElement('p'); p.className = 'note'; p.textContent = '아직 신청이 없어요.'; box.appendChild(p); return; }
+    items.forEach(a => drawApplicant(a, box));
+  });
+}
+function drawApplicant(a, box) {
+  {
     const d = document.createElement('div');
     d.className = 'ap' + (a.status === '확정' ? ' ok' : '') + (['취소', '기한 지남', '결석'].includes(a.status) ? ' off' : '');
     const t = document.createElement('div'); t.className = 't';
@@ -869,7 +884,7 @@ function drawApplicants(list) {
     const at = document.createElement('small'); at.textContent = a.at;
     t.append(nm, at);
     const info = document.createElement('div'); info.className = 'd';
-    const tel = document.createElement('a'); tel.href = 'tel:' + a.phone.replace(/\D/g, ''); tel.textContent = a.phone;
+    const tel = document.createElement('a'); tel.style.fontWeight = '700'; tel.style.fontSize = '16px'; tel.href = 'tel:' + a.phone.replace(/\D/g, ''); tel.textContent = a.phone;
     info.append(a.g + ' · ' + (a.age ? a.age + '세 (' + a.birth + '년생)' : a.birth + '년생') + ' · ' + (a.job || '') + ' · 📞 ', tel);
     if (a.insta) {
       info.append(document.createElement('br'));
@@ -889,7 +904,7 @@ function drawApplicants(list) {
     pl.append(pc, '입금');
     c.append(sel, pl);
     d.append(t, info, c); box.appendChild(d);
-  });
+  }
 }
 $('apFill').onclick = () => {
   const ok = (state && state.applicants || []).filter(a => a.status === '확정' && a.nick);
