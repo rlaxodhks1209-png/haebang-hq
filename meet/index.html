@@ -796,7 +796,7 @@ $('b3').onclick = async () => {
 {
 
 let pin = '', state = null, timer = null;
-try { pin = sessionStorage.getItem('haebang-admin') || ''; } catch (e) {}
+try { pin = localStorage.getItem('haebang-admin') || sessionStorage.getItem('haebang-admin') || ''; } catch (e) {}
 
 
 async function call(action, extra) {
@@ -933,12 +933,12 @@ async function login() {
   $('le').hidden = true; $('lb').disabled = true; $('lb').textContent = '확인 중…';
   try {
     const j = await call('status');
-    try { sessionStorage.setItem('haebang-admin', pin); } catch (e) {}
+    try { localStorage.setItem('haebang-admin', pin); sessionStorage.setItem('haebang-admin', pin); } catch (e) {}
     $('login').hidden = true; $('app').hidden = false;
     draw(j);
     clearInterval(timer); timer = setInterval(() => { if (!editing() && !document.hidden) refresh(); }, 15000);
   } catch (e) {
-    try { sessionStorage.removeItem('haebang-admin'); } catch (x) {}
+    try { localStorage.removeItem('haebang-admin'); sessionStorage.removeItem('haebang-admin'); } catch (x) {}
     $('le').textContent = e.message; $('le').hidden = false;
   } finally { $('lb').disabled = false; $('lb').textContent = '들어가기'; }
 }
