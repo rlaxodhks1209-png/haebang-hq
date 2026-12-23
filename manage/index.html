@@ -147,7 +147,7 @@ details.o .in{padding:0 16px 16px}
     <div class="sec grid" id="homeLists"></div>
       <div class="card adm" id="officeBox" style="margin-top:16px;padding:14px;max-width:560px">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div><h3 style="margin:0;font-size:19px">AI 직원 사무실</h3><small class="meta">웹디자인·웹개발·세무·인사팀이 일하는 모습이에요</small></div><a href="https://rlaxodhks1209-png.github.io/haebang-hq/" target="_blank" rel="noopener" style="flex:none;font-size:14px;font-weight:600;color:var(--mintInk);border:1px solid var(--line);border-radius:10px;padding:8px 12px;text-decoration:none">전체 사무실</a></div>
-      <canvas id="office" width="360" height="624" style="width:100%;height:auto;border-radius:12px;margin-top:10px;display:block" aria-label="AI 직원 사무실. 웹디자인팀, 웹개발팀, 세무팀, 인사팀 각 3명이 책상에서 일하고 있어요."></canvas>
+      <div id="office"></div>
     </div>
 </section>
 
@@ -774,34 +774,38 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
 }
 </script>
 <script>
-(()=>{const c=document.getElementById('office');if(!c)return;const x=c.getContext('2d'),dpr=Math.min(3,window.devicePixelRatio||1);c.width=360*dpr;c.height=624*dpr;x.scale(dpr,dpr);
-const F='"Pretendard Variable",Pretendard,system-ui,sans-serif';
+(()=>{const box=document.getElementById('office');if(!box)return;
 const T=[
-{n:'웹디자인팀',s:'사이트 꾸미는 중',rug:'#4a2f3f',edge:'#d96fa0',shirt:'#c25588',p:[['디자인 팀장','화면 전체 살펴보는 중'],['UI 디자이너','아이콘·버튼 다듬는 중'],['그래픽 디자이너','바 사진 배경 만드는 중']]},
-{n:'웹개발팀',s:'2시간마다 점검',rug:'#23394a',edge:'#4fa3d9',shirt:'#3a86c0',p:[['개발 팀장','고칠 곳 고르는 중'],['화면 개발','폰 화면 고치는 중'],['서버 개발','데이터 안전하게 지키는 중']]},
-{n:'세무팀',s:'준비 중',rug:'#33402a',edge:'#9cc25a',shirt:'#6f9a3a',p:[['세무 팀장','세금 일정 정리 준비 중'],['부가세 담당','세금계산서 모을 준비 중'],['4대보험 담당','직원 보험 확인 준비 중']]},
-{n:'인사팀',s:'준비 중',rug:'#4a3a26',edge:'#e0b04a',shirt:'#c08a2a',p:[['인사 팀장','직원 명단 정리 준비 중'],['스케줄 담당','1·2호점 근무표 보는 중'],['근로 담당','주휴수당 15시간 체크 중']]}];
-const SK=['#f2c9a0','#e8b48a','#f5d3b0','#d9a47c'],HR=['#2a1b16','#4a2f22','#1b1b22','#6b4428','#2f2430','#8a5a32'];
-const R=(X,Y,W,H,col)=>{x.fillStyle=col;x.fillRect(Math.round(X),Math.round(Y),W,H)};
-function tag(t,cx,y,bg,fg,fs){x.font='600 '+fs+'px '+F;const w=x.measureText(t).width+10;R(cx-w/2,y,w,fs+6,bg);x.fillStyle=fg;x.textBaseline='top';x.textAlign='center';x.fillText(t,cx,y+3);return w}
-function person(px,py,shirt,k,t){const bob=Math.floor(t/700+k)%2,ty=Math.floor(t/170+k*3)%2,sk=SK[k%4],hr=HR[(k*5)%6];
- R(px+26,py-40,32,44,'#3a2c26');R(px+30,py-20,24,22,shirt);R(px+32,py-38+bob,20,18,sk);R(px+32,py-42+bob,20,8,hr);R(px+30,py-38+bob,3,10,hr);R(px+51,py-38+bob,3,10,hr);
- R(px+37,py-30+bob,2,3,'#1b1b22');R(px+45,py-30+bob,2,3,'#1b1b22');
- R(px,py,84,20,'#c8935a');R(px,py+20,84,4,'#8a5a32');R(px+4,py+24,6,12,'#6b4428');R(px+74,py+24,6,12,'#6b4428');
- R(px+29,py-12,26,16,'#1b1b22');R(px+40,py-6,4,4,Math.floor(t/400+k)%3?'#d9b46a':'#fff2c9');R(px+25,py+2,34,3,'#2a2a30');
- R(px+22,py-3+ty*2,6,4,sk);R(px+56,py-1-ty*2,6,4,sk);R(px+66,py+4,10,8,'#f5ead9');R(px+68,py+6,6,1,'#b9a58f')}
-function draw(t){R(0,0,360,624,'#2a1d15');T.forEach((d,i)=>{const X=4,Y=6+i*154,W=352,H=146;R(X,Y,W,H,d.edge);R(X+3,Y+3,W-6,H-6,d.rug);
- x.font='700 14px '+F;const tw=x.measureText(d.n).width+16;R(X+8,Y-4,tw,24,'#0f0b09');x.fillStyle='#f5ead9';x.textAlign='left';x.textBaseline='top';x.fillText(d.n,X+16,Y+1);
- x.font='600 11px '+F;const sw=x.measureText(d.s).width+12;R(X+W-sw-8,Y+6,sw,18,'#0f0b09');x.fillStyle='#d9b46a';x.fillText(d.s,X+W-sw-2,Y+9);
- const who=Math.floor(t/2800+i)%3;d.p.forEach((m,k)=>{const px=X+18+k*112,py=Y+92;person(px,py,d.shirt,i*3+k,t);tag(m[0],px+42,py+38,'#0f0b09','#f5ead9',10.5);
-  if(k===who){x.font='600 11.5px '+F;const bw=x.measureText(m[1]).width+14;let bx=Math.max(X+6,Math.min(X+W-bw-6,px+42-bw/2));R(bx,py-68,bw,20,'#fffaf0');R(px+39,py-48,6,5,'#fffaf0');x.fillStyle='#1a1411';x.textAlign='left';x.textBaseline='top';x.fillText(m[1],bx+7,py-64)}})})}
-const still=matchMedia('(prefers-reduced-motion:reduce)').matches;let last=0;
-function loop(t){if(c.offsetParent!==null&&t-last>120){last=t;draw(t)}requestAnimationFrame(loop)}
-draw(0);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>draw(0));if(!still)requestAnimationFrame(loop);
+{k:'design',n:'웹디자인팀',s:'사이트 꾸미는 중',c:'#e58ab4',p:[['디자인 팀장','화면 전체 살펴보는 중'],['UI 디자이너','아이콘·버튼 다듬는 중'],['그래픽 디자이너','바 사진 배경 만드는 중']]},
+{k:'dev',n:'웹개발팀',s:'2시간마다 점검',c:'#6db8ea',p:[['개발 팀장','고칠 곳 고르는 중'],['화면 개발','폰 화면 고치는 중'],['서버 개발','데이터 안전하게 지키는 중']]},
+{k:'tax',n:'세무팀',s:'준비 중',c:'#b3d674',p:[['세무 팀장','세금 일정 정리 준비 중'],['부가세 담당','세금계산서 모을 준비 중'],['4대보험 담당','직원 보험 확인 준비 중']]},
+{k:'hr',n:'인사팀',s:'준비 중',c:'#eec367',p:[['인사 팀장','직원 명단 정리 준비 중'],['스케줄 담당','1·2호점 근무표 보는 중'],['근로 담당','주휴수당 15시간 체크 중']]}];
+box.innerHTML=T.map((d,i)=>`<figure class="orm" style="--tc:${d.c}"><img src="team-${d.k}.jpg" alt="${d.n} 직원 3명이 일하는 모습" loading="lazy"><figcaption><b>${d.n}</b><span><i></i>${d.s}</span></figcaption><div class="obub" data-i="${i}"></div><div class="onm">${d.p.map(m=>`<span>${m[0]}</span>`).join('')}</div></figure>`).join('');
+const bubs=[...box.querySelectorAll('.obub')];let n=0;
+function tick(){bubs.forEach((b,i)=>{const w=(n+i)%3,m=T[i].p[w];b.textContent=m[1];b.dataset.w=w;b.classList.remove('on');void b.offsetWidth;b.classList.add('on')});n++}
+tick();setInterval(()=>{if(box.offsetParent!==null)tick()},3200);
 })();
 </script>
 <style>
 /* 해방 그래픽 */
+#office{display:grid;gap:12px;margin-top:12px}
+.orm{position:relative;margin:0;border-radius:16px;overflow:hidden;border:1.5px solid var(--tc);background:#0f0b09;aspect-ratio:16/9;box-shadow:0 12px 30px -18px var(--tc)}
+.orm img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:ormz 14s ease-in-out infinite alternate}
+@keyframes ormz{from{transform:scale(1)}to{transform:scale(1.07) translateY(-1%)}}
+.orm::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(15,11,9,.72) 0%,transparent 26%,transparent 62%,rgba(15,11,9,.88) 100%);pointer-events:none}
+.orm figcaption{position:absolute;z-index:2;left:10px;right:10px;top:8px;display:flex;justify-content:space-between;align-items:center;color:#f5ead9}
+.orm figcaption b{font-size:16px;text-shadow:0 1px 6px #000}
+.orm figcaption span{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--tc);background:rgba(15,11,9,.7);border:1px solid var(--tc);border-radius:99px;padding:3px 9px}
+.orm figcaption i{width:7px;height:7px;border-radius:50%;background:var(--tc);animation:ormp 1.4s ease-in-out infinite}
+@keyframes ormp{50%{opacity:.25;transform:scale(.7)}}
+.onm{position:absolute;z-index:2;left:0;right:0;bottom:7px;display:grid;grid-template-columns:repeat(3,1fr);text-align:center}
+.onm span{font-size:11.5px;font-weight:600;color:#f5ead9;text-shadow:0 1px 5px #000}
+.obub{position:absolute;z-index:3;top:24%;max-width:62%;transform:translateX(-50%);background:#fffaf0;color:#1a1411;font-size:12px;font-weight:600;line-height:1.3;padding:5px 9px;border-radius:10px;box-shadow:0 6px 16px rgba(0,0,0,.45);opacity:0;white-space:nowrap}
+.obub::after{content:'';position:absolute;left:50%;bottom:-5px;width:10px;height:10px;background:#fffaf0;transform:translateX(-50%) rotate(45deg)}
+.obub[data-w="0"]{left:22%}.obub[data-w="1"]{left:50%}.obub[data-w="2"]{left:78%}
+.obub.on{animation:obin 3.1s ease both}
+@keyframes obin{0%{opacity:0;translate:0 6px}10%,85%{opacity:1;translate:0 0}100%{opacity:0;translate:0 -4px}}
+
 #v-home h2::before{background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%27-6%20-6%2036%2036%27%20fill%3D%27none%27%20stroke%3D%27%230f0b09%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M3%2011l9-7%209%207%27%2F%3E%3Cpath%20d%3D%27M5%2010v10h14V10%27%2F%3E%3Cpath%20d%3D%27M10%2020v-6h4v6%27%2F%3E%3C%2Fsvg%3E") center/100% no-repeat,linear-gradient(145deg,#f0d391,#b8862f)}
 header{background:linear-gradient(90deg,#0f0b09 0%,rgba(15,11,9,.92) 38%,rgba(15,11,9,.55) 70%,rgba(15,11,9,.75) 100%),url(bar-head.jpg) right center/cover no-repeat,#0f0b09;position:relative;overflow:hidden}
 header::before{content:'';position:absolute;inset:0;pointer-events:none;opacity:.03;background-image:repeating-linear-gradient(90deg,#d9b46a 0 1px,transparent 1px 46px),repeating-linear-gradient(0deg,#d9b46a 0 1px,transparent 1px 46px)}
