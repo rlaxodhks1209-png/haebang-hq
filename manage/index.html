@@ -143,6 +143,15 @@ details.o .in{padding:0 16px 16px}
   <section id="v-home">
     <h2 id="homeTitle">이번 달 한눈에</h2>
     <p class="lead" id="homeLead"></p>
+    <form class="card" id="qsForm" style="margin:12px 0 16px;padding:14px;border:1px solid #d9b46a">
+      <b style="font-size:17px">오늘 매출 바로 적기</b>
+      <div style="display:grid;grid-template-columns:auto 1fr auto;gap:8px;margin-top:10px;align-items:center">
+        <select id="qsStore" aria-label="매장" style="min-height:48px"><option value="s1">1호점</option><option value="s2">2호점</option></select>
+        <input id="qsAmt" inputmode="numeric" placeholder="금액 (예: 850000)" aria-label="오늘 매출 금액" style="min-height:48px;min-width:0">
+        <button class="p" type="submit" style="min-height:48px">저장</button>
+      </div>
+      <p class="meta" id="qsToday" style="margin:8px 0 0"></p>
+    </form>
     <div class="grid" id="homeCards"></div>
     <div class="sec grid" id="homeLists"></div>
       <div class="card adm" id="officeBox" style="margin-top:16px;padding:14px;max-width:560px">
@@ -342,7 +351,7 @@ details.o .in{padding:0 16px 16px}
 .cost .sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
 .cost .sum div{background:var(--bg);border-radius:10px;padding:8px 10px}
 .cost .sum small{display:block;font-size:12px;color:var(--mute)}
-.cost .sum b{font-family:"Space Grotesk",sans-serif;font-size:18px}
+.cost .sum b{font-family:"Space Grotesk",sans-serif;font-size:clamp(13px,4.2vw,18px);white-space:nowrap;letter-spacing:-.4px}.sum div{min-width:0;overflow:hidden}
 .cost .bar{margin-bottom:8px}
 .ci{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;padding:6px 0;border-top:1px dashed var(--line)}
 .ci input[type=checkbox]{width:26px;height:26px;min-height:26px;accent-color:#d9b46a}
@@ -432,6 +441,8 @@ function renderHome(){
     cards+=`<div class="card"><div class="k">${S[s]} 재고</div><div class="big">${cnt}<span style="font-size:18px"> 품목</span></div><div style="margin-top:6px">${!cnt?'<span class="tag">술이 오면 발주에서 입고 누르기</span>':low?`<span class="tag red">필요 ${low}개</span>`:'<span class="tag">모두 여유</span>'}</div></div>`;
   }
   $('homeCards').innerHTML=cards;
+  const td=today(),ts=s=>ledger.filter(l=>l.store===s&&l.type==='매출'&&l.date===td).reduce((a,l)=>a+(+l.amt||0),0);
+  if($('qsToday')){$('qsToday').textContent='오늘 적은 매출 · '+ss.map(s=>S[s]+' '+won(ts(s))+'원').join(' · ');if(store!=='all')$('qsStore').value=store;$('qsStore').disabled=!!scoped}
   const pending=orders.filter(o=>inStore(o.store)&&o.status!=='입고완료');
   $('homeLead').textContent=pending.length?`입고 안 된 발주 ${pending.length}건, 합계 ${won(pending.reduce((a,o)=>a+orderTotal(o),0))}원`:'입고 안 된 발주가 없어요.';
   let lists='';
@@ -536,7 +547,7 @@ $('dSave').addEventListener('click',async()=>{
 function renderOrders(){
   const list=orders.filter(o=>inStore(o.store)).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.ts||0)-(a.ts||0));
   if(!list.length){$('orderList').innerHTML='<div class="empty">저장된 발주서가 없어요.</div>';return}
-  $('orderList').innerHTML=list.map(o=>{const tag=o.status==='입고완료'?'m':o.status==='발주완료'?'':'red';return `<details class="o" data-id="${esc(o.id)}"><summary><span class="tag ${tag}">${esc(o.status)}</span><b>${S[o.store]||''}</b><span class="meta">${esc(o.date)}</span><span class="meta">${esc(o.memo||'')}</span><span style="margin-left:auto" class="num"><b>${won(orderTotal(o))}원</b></span></summary><div class="in"><div class="scroll">${itemTable(o.items||[],false)}</div><div class="tot">${totHtml(o.items||[])}</div><div class="row" style="justify-content:flex-end">
+  $('orderList').innerHTML=list.map(o=>{const tag=o.status==='입고완료'?'m':o.status==='발주완료'?'':'red';return `<details class="o" data-id="${esc(o.id)}"><summary><span class="tag ${tag}">${esc(o.status)}</span><b>${S[o.store]||''}</b><span class="meta">${esc(o.date)}</span>${o.supplier?`<span class="tag" style="border-color:#d9b46a;color:#8a6a1f;background:#fbf1d9">${esc(o.supplier)}</span>`:''}<span class="meta">${esc(o.memo||'')}</span><span style="margin-left:auto" class="num"><b>${won(orderTotal(o))}원</b></span></summary><div class="in"><div class="scroll">${itemTable(o.items||[],false)}</div><div class="tot">${totHtml(o.items||[])}</div><div class="row" style="justify-content:flex-end">
   <button class="g" data-a="del">삭제</button><button class="g" data-a="edit">불러와서 고치기</button>${o.status==='발주 전'?'<button data-a="sent">발주 완료로 표시</button>':''}${o.status!=='입고완료'?'<button class="p" data-a="in">입고 처리 → 재고에 더하기</button>':''}</div></div></details>`}).join('');
 }
 $('orderList').addEventListener('click',async e=>{
@@ -713,6 +724,8 @@ $('lAdd').addEventListener('click',async()=>{
   await db.doc('ledger/'+uid()).set({date:$('lDate').value||today(),store:$('lStore').value,type:$('lType').value,cat:$('lCat').value.trim(),amt,memo:$('lMemo').value.trim(),ts:Date.now()}).then(()=>{$('lAmt').value='';$('lMemo').value='';$('lCat').value=''}).catch(fail);
 });
 $('lMonth').addEventListener('change',renderLedger);
+$('qsForm').addEventListener('submit',async e=>{e.preventDefault();const amt=+String($('qsAmt').value).replace(/[^0-9]/g,'');if(!amt){$('qsAmt').focus();return}
+  await db.doc('ledger/'+uid()).set({date:today(),store:$('qsStore').value,type:'매출',cat:'하루 매출',amt,memo:'홈에서 바로 적음',ts:Date.now()}).then(()=>{$('qsAmt').value='';$('qsToday').textContent='저장됐어요! '+S[$('qsStore').value]+' '+won(amt)+'원'}).catch(fail)});
 $('lTable').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const id=b.closest('tr').dataset.id;if(b.dataset.c)db.doc('ledger/'+id).delete().catch(fail);else{b.dataset.c=1;b.textContent='정말 삭제'}});
 
 /* misc */
