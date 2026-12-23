@@ -670,7 +670,7 @@ $('costBox').addEventListener('click',e=>{const b=e.target.closest('button[data-
   if(b.dataset.a==='del'){if(b.dataset.c){it.splice(+row.dataset.k,1);saveCosts(it)}else{b.dataset.c=1;b.textContent='삭제?';b.style.width='auto';b.style.color='var(--red)'}}});
 let invest=[],invEdit=false;
 function renderInvest(){
-  $('invBox').classList.toggle('hide',!!scoped&&scoped!=='s2');
+  $('invBox').classList.toggle('hide',(!!scoped&&scoped!=='s2')||store==='s1');
   const doc=invest.find(x=>x.id==='s2')||{items:[]},it=doc.items||[];
   const ins=it.map((x,k)=>[x,k]).filter(([x])=>x.kind==='in'),outs=it.map((x,k)=>[x,k]).filter(([x])=>x.kind!=='in');
   const tin=ins.reduce((a,[x])=>a+(+x.amt||0),0),tout=outs.reduce((a,[x])=>a+(+x.amt||0),0);
