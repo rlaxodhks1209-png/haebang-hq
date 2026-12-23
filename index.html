@@ -83,7 +83,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
     <button type="submit">↵</button>
   </form>
   <div class="chips" id="chips"></div>
-  <div class="stage"><canvas id="cv" width="1200" height="1475" aria-label="해방 HQ 사무실. 직원이나 부서를 누르면 아래에 자세히 나와요."></canvas></div>
+  <div class="stage"><canvas id="cv" width="1200" height="1745" aria-label="해방 HQ 사무실. 직원이나 부서를 누르면 아래에 자세히 나와요."></canvas></div>
   <div class="hint">직원이나 부서를 누르면 아래에 자세히 나와요. 휴대폰에서는 사무실을 옆으로 밀어서 보세요.</div>
   <div class="below">
     <section class="card" id="info" aria-live="polite"></section>
@@ -95,7 +95,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 <script>
 function startHQ(){
 const cv=document.getElementById("cv"),ctx=cv.getContext("2d");
-const W=1200,H=1475;
+const W=1200,H=1745;
 const dpr=Math.min(2,window.devicePixelRatio||1);
 cv.width=W*dpr;cv.height=H*dpr;ctx.scale(dpr,dpr);ctx.imageSmoothingEnabled=false;
 const FONT='"Do Hyeon","Noto Sans KR",sans-serif';
@@ -111,7 +111,11 @@ const DEPTS=[
  {id:"sales",name:"정산팀",x:30,y:945,w:510,h:235,cols:5,rug:"#4d4424",edge:"#d6b546",st:["10명 · 자료 기다리는 중","new"],about:"매출 정산. 포스기 내역이나 엑셀을 주시면 정산 방식부터 같이 정해요."},
  {id:"play",name:"플레이앱팀",x:660,y:850,w:510,h:325,cols:4,rug:"#45305a",edge:"#a77fd6",st:["12명 · 기획 기다리는 중","new"],about:"플레이 앱 만들기. 어떤 앱을 만들지 정해 주시면 시작해요."},
  {id:"exec",name:"경영지원실",x:30,y:1210,w:510,h:235,cols:5,rug:"#3a2a22",edge:"#d79a2b",st:["근무 중","ok"],about:"대표님 자리와 AI 실장, 지원 직원들. 실장이 모든 부서 일을 모아 대표님께 보고해요."},
- {id:"lounge",name:"라운지",x:570,y:1210,w:600,h:235,rug:"#3b3030",edge:"#8a7a70",st:["휴게","off"],about:"커피 머신, 정수기, 소파. 직원들이 쉬러 와요."}];
+ {id:"lounge",name:"라운지",x:570,y:1210,w:600,h:235,rug:"#3b3030",edge:"#8a7a70",st:["휴게","off"],about:"커피 머신, 정수기, 소파. 직원들이 쉬러 와요."},
+ {id:"webdesign",name:"웹디자인팀",x:30,y:1480,w:270,h:235,cols:3,rug:"#4a2f3f",edge:"#d96fa0",st:["3명 · 매장 관리 사이트 꾸미기","work"],about:"매장 관리 사이트 화면 디자인. 금색 아이콘·바 사진 배경을 넣었고, 2시간마다 화면을 다듬어요."},
+ {id:"webdev",name:"웹개발팀",x:315,y:1480,w:270,h:235,cols:3,rug:"#23394a",edge:"#4fa3d9",st:["3명 · 매장 관리 사이트 개발","work"],about:"매장 관리 사이트 기능 개발. 1호점·2호점 재고·발주·스케줄·매출을 2시간마다 점검하고 고쳐요."},
+ {id:"tax",name:"세무팀",x:600,y:1480,w:270,h:235,cols:3,rug:"#33402a",edge:"#9cc25a",st:["3명 · 입사 · 준비 중","new"],about:"부가세·종합소득세·4대보험 정리. 정확한 신고는 실제 세무사 확인이 필요해요."},
+ {id:"hr",name:"인사팀",x:885,y:1480,w:285,h:235,cols:3,rug:"#4a3a26",edge:"#e0b04a",st:["3명 · 입사 · 준비 중","new"],about:"직원·알바 스케줄, 근로계약서, 주휴수당 체크."}];
 const PART={dev:"#b8323f",plan:"#3f8f62",sec:"#3b5fb0",ship:"#c27a1f"};
 const SOG=[
  ["서버","파트장","dev","주소·로그인·보안 설정","사이트 뼈대","ok"],["저장","대리","dev","신청·정원·대기 저장","신청 저장소","ok"],["자리 배정","사원","dev","자동 배정을 만들었지만 대표님 결정으로 뺌","대기 발령","off"],["설문","대리","dev","5단계 설문 문항","신청 설문","ok"],["알림","사원","dev","새 신청 때 문자·이메일","알림 기능","ok"],["이미지","대리","dev","캐릭터 8명 손질","캐릭터 그림","ok"],
@@ -126,6 +130,10 @@ const HIRE={
  threads:{shirt:"#3b5fb0",list:[["쓰레드 팀장","쓰레드 운영 총괄"],["글 기획","주제 정하기"],["글쓰기1","혼술 이야기"],["글쓰기2","바텐더 한마디"],["짤·이미지","사진·짤 만들기"],["댓글 소통","답글 달기"],["트렌드","요즘 대화 주제 조사"],["발행 일정","올리는 시간 관리"],["계정 성장","팔로워 늘리기"],["성과 분석","반응 정리"]]},
  sales:{shirt:"#b08a1e",list:[["정산 팀장","정산 총괄"],["매출 집계","하루 매출 모으기"],["카드 매출","카드 내역 맞추기"],["현금·계좌","현금·이체 확인"],["기타 매출","소개팅 참가비 등"],["원가 계산","칵테일·위스키 원가"],["재고","술·재료 재고"],["지출","월세·공과금·구매"],["세무 준비","부가세 자료"],["월간 보고","한 달 정산표"]]},
  play:{shirt:"#7a52b3",list:[["앱 팀장","플레이 앱 총괄"],["아이디어","앱 주제 찾기"],["화면 설계","화면 흐름"],["앱 디자인","색·버튼"],["개발1","앱 화면 만들기"],["개발2","기능 만들기"],["서버","저장·로그인"],["게임 밸런스","재미 조절"],["사운드","소리·음악"],["시험","버그 찾기"],["출시","앱 마켓 올리기"],["운영","업데이트·공지"]]},
+ webdesign:{shirt:"#c25588",list:[["디자인 팀장","매장 관리 화면 총괄"],["UI 디자이너","버튼·아이콘·색"],["그래픽 디자이너","바 사진·배경 그림"]]},
+ webdev:{shirt:"#3a86c0",list:[["개발 팀장","매장 관리 기능 총괄"],["화면 개발","폰 화면 다듬기"],["서버 개발","데이터·비밀번호·매장 나누기"]]},
+ tax:{shirt:"#6f9a3a",list:[["세무 팀장","세금 일정 총괄"],["부가세 담당","매출·매입 세금계산서"],["4대보험 담당","직원 보험·두루누리"]]},
+ hr:{shirt:"#c08a2a",list:[["인사 팀장","직원 관리 총괄"],["스케줄 담당","1·2호점 근무표"],["근로 담당","계약서·주휴수당"]]},
  exec:{shirt:"#5a4a3a",list:[["비서","대표님 일정·연락"],["고객 DM","인스타 DM 응대"],["매장 운영","오픈·마감 체크"],["공용 디자인","포스터·메뉴판"],["데이터","전체 숫자 정리"],["총무","비품·택배"],["인사","100명 채용 담당"]]}};
 const SKIN=["#f2c9a0","#e8b48a","#f5d3b0","#d9a47c"],HAIR=["#2a1b16","#4a2f22","#1b1b22","#6b4428","#2f2430","#8a5a32","#7a3b2a"];
 const people=[];
@@ -135,8 +143,8 @@ const D=id=>DEPTS.find(x=>x.id===id);
 const add=(p,dept,i)=>{const {dx,dy}=seatOf(D(dept),i);people.push({...p,dept,dx,dy,x:dx+18,y:dy-38,mode:"sit",skin:p.skin||SKIN[(i+dept.length)%4],hair:p.hair||HAIR[(i*5+dept.length)%7]})};
 SOG.forEach((s,i)=>add({name:s[0],rank:s[1],part:s[2],job:s[3],out:s[4],st:s[5],shirt:PART[s[2]]},"sogaeting",i));
 const RANKS=["대리","사원","사원","대리","과장","사원"];
-const FIX={blog:"주 3편 준비 중",reels:"첫 편: 매장 소개"};
-["blog","reels","threads","sales","play"].forEach(id=>HIRE[id].list.forEach(([n,j],i)=>add({name:n,rank:i===0?"팀장":RANKS[i%6],job:j,out:i===0&&FIX[id]?FIX[id]:"입사 · 준비 중",st:i===0&&FIX[id]?"wait":"new",shirt:HIRE[id].shirt,lead:i===0,bubFix:i===0&&FIX[id]?FIX[id]:null},id,i)));
+const FIX={blog:"주 3편 준비 중",reels:"첫 편: 매장 소개",webdesign:"관리 사이트 꾸미는 중",webdev:"2시간마다 사이트 점검"};
+["blog","reels","threads","sales","play","webdesign","webdev","tax","hr"].forEach(id=>HIRE[id].list.forEach(([n,j],i)=>add({name:n,rank:i===0?"팀장":RANKS[i%6],job:j,out:i===0&&FIX[id]?FIX[id]:"입사 · 준비 중",st:i===0&&FIX[id]?"wait":"new",shirt:HIRE[id].shirt,lead:i===0,bubFix:i===0&&FIX[id]?FIX[id]:null},id,i)));
 const BOSS={boss:true,empty:true,label:"대표님 자리",dept:"exec",...seatOf(D("exec"),0)};people.push(BOSS);
 const cs=seatOf(D("exec"),1);
 const CHIEF={name:"실장",rank:"AI 실장",dept:"exec",job:"모든 부서 일을 모아 대표님께 보고",out:"보고 대기",st:"ok",shirt:"#2a2a38",skin:"#f2c9a0",hair:"#1b1b22",dx:cs.dx,dy:cs.dy,x:cs.dx+18,y:cs.dy-38,mode:"sit",chief:true};people.push(CHIEF);
@@ -294,8 +302,8 @@ const ANS=[
  [/목표|이번 ?주|칠판/,()=>"이번 주 목표는 칠판에 적어 둔 세 가지예요. 소개팅 사이트 인터넷에 올리기, 블로그 주 3편, 릴스 첫 편(매장 소개). 아직 셋 다 진행 중이에요.","exec"],
  [/점검|고쳐|고치|작업실|HQ/i,()=>"이 사무실은 4시간마다 제가 한 번씩 둘러보고, 고칠 곳이 있으면 하나씩 고쳐요. 크게 바꿀 일은 대표님께 먼저 여쭤볼게요.","exec"],
  [/할 ?일|해야/,()=>"대표님 할 일은 자료 보내 주시기예요. 블로그·릴스는 매장 사진과 영상, 정산은 포스기 매출 내역이요. 그러면 각 팀이 바로 결과를 만들어요.","exec"],
- [/월급|돈|급여/,()=>"100명인데 월급은 ₩0이에요. 대신 일을 많이 주세요!","exec"],
- [/채용|뽑|100/,()=>"인사 과장이 100명 채용을 끝냈어요. 새로 온 사람들은 파란 불빛 책상이에요.","exec"],
+ [/월급|돈|급여/,()=>staff.length+"명인데 월급은 ₩0이에요. 대신 일을 많이 주세요!","exec"],
+ [/채용|뽑|100/,()=>"인사팀이 새로 생겼어요! 웹디자인 3명, 웹개발 3명, 세무 3명, 인사 3명을 더 뽑아서 지금 "+staff.length+"명이에요.","exec"],
  [/안녕|하이|ㅎㅇ/,()=>"대표님 오셨어요! 무엇을 보고드릴까요?","exec"]];
 function say(q){if(!q.trim())return;log.append(el("div","msg me",q));
  const hit=ANS.find(([re])=>re.test(q));const a=hit?hit[1]():"아직 그 말은 못 알아들어요. ‘출근’, ‘소개팅’, ‘블로그’, ‘할 일’처럼 물어봐 주세요.";
