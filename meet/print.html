@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>파티 인쇄물 · 해방</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+:root{--gold:#b8862b;--gold2:#d9a441;--ink:#1d1611;--mu:#7a6a5a;--line:#d8c7a8;--rose:#c8303f}
+*{box-sizing:border-box;margin:0}
+body{font-family:'Noto Sans KR',sans-serif;color:var(--ink);background:#eee8de}
+.bar{position:sticky;top:0;z-index:5;background:#1a120d;color:#f3e6cf;padding:12px 14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bar b{font-size:16px;margin-right:6px}
+.bar button,.bar label{background:#2b1f17;border:1px solid #5a4430;color:#f3e6cf;border-radius:10px;padding:9px 12px;font:inherit;font-size:14px;cursor:pointer}
+.bar button.on{background:var(--gold2);color:#1a120d;border-color:var(--gold2);font-weight:700}
+.bar .go{background:var(--rose);border-color:var(--rose);font-weight:700}
+.bar small{color:#bfae95;width:100%;font-size:12.5px}
+.page{width:210mm;height:297mm;margin:14px auto;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.15);overflow:hidden;position:relative}
+.sec{display:none}.sec.on{display:block}
+.serif{font-family:'Noto Serif KR',serif}
+.logo{width:13mm;height:13mm;border-radius:50%}
+/* 자기소개 카드: A4에 2장 */
+.intro{height:148.5mm;padding:11mm 14mm 9mm;border-bottom:1px dashed #bbb;display:flex;flex-direction:column}
+.intro:last-child{border-bottom:0}
+.ih{display:flex;align-items:center;gap:10px;border-bottom:2px solid var(--gold);padding-bottom:4mm}
+.ih h2{font-size:21px}.ih span{margin-left:auto;color:var(--gold);font-size:12px;letter-spacing:2px}
+.row{display:flex;align-items:flex-end;gap:8px;margin-top:7.2mm;font-size:15px}
+.row b{white-space:nowrap;min-width:30mm}.row i{flex:1;border-bottom:1px solid var(--line);height:7mm;font-style:normal}
+.row.two{gap:6mm}.row.two>div{flex:1;display:flex;align-items:flex-end;gap:8px}.row.two b{min-width:auto}
+.chk{display:flex;flex-wrap:wrap;gap:3mm 6mm;margin-top:2mm;font-size:13.5px}.chk span:before{content:"□ ";color:var(--gold)}
+.foot{margin-top:auto;font-size:11px;color:var(--mu);text-align:center}
+/* 이름표: A4에 8장 */
+.tags{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(4,1fr);height:297mm;padding:8mm}
+.tag{border:1px dashed #bbb;margin:2mm;border-radius:4mm;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative}
+.tag .top{font-size:11px;letter-spacing:3px;color:var(--gold)}
+.tag .hello{font-size:13px;color:var(--mu);margin-top:2mm}
+.tag .nm{font-family:'Noto Serif KR',serif;font-size:40px;font-weight:700;min-height:16mm;margin-top:1mm;width:80%;text-align:center;border-bottom:1.5px solid var(--line);line-height:16mm}
+.tag .ft{font-size:11px;color:var(--mu);margin-top:2.5mm}
+.tag .lg{position:absolute;left:4mm;top:4mm;width:9mm;height:9mm;border-radius:50%}
+/* 비밀 호감권: A4에 4장 */
+.likes{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;height:297mm;padding:8mm}
+.like{border:1px dashed #bbb;margin:2mm;padding:9mm 8mm;display:flex;flex-direction:column;border-radius:4mm}
+.like h3{font-family:'Noto Serif KR',serif;font-size:24px;text-align:center;color:var(--rose)}
+.like p{font-size:12.5px;color:var(--mu);text-align:center;margin-top:2mm;line-height:1.6}
+.like .row b{min-width:22mm}
+.like .heart{margin-top:6mm;font-size:14px}
+.like .heart .row{margin-top:4mm}
+.like .foot{margin-top:auto}
+/* 명단 */
+.list{padding:14mm 14mm}
+.list h2{font-size:20px;display:flex;align-items:center;gap:10px}
+.list h2 small{margin-left:auto;font-size:12px;color:var(--mu);font-weight:400}
+table{width:100%;border-collapse:collapse;margin-top:6mm;font-size:13px}
+th,td{border:1px solid #d4c6ad;padding:0 2.5mm;height:10.4mm;text-align:left}
+th{background:#f6efe2;height:9mm;font-size:12px}
+td.c,th.c{text-align:center;width:16mm;white-space:nowrap}
+@page{size:A4;margin:0}
+@media print{
+  body{background:#fff}.bar{display:none}
+  .page{margin:0;box-shadow:none;page-break-after:always;break-after:page}
+  .sec:not(.on){display:none!important}
+}
+</style>
+</head>
+<body>
+<div class="bar">
+  <b>파티 인쇄물</b>
+  <button data-s="intro" class="on">자기소개 카드</button>
+  <button data-s="tag">별명 이름표</button>
+  <button data-s="like">비밀 호감권</button>
+  <button data-s="list">입구 명단</button>
+  <label>장수 <select id="n" style="font:inherit;background:none;color:inherit;border:0"><option>1</option><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option><option>8</option><option>10</option><option>13</option></select></label>
+  <button class="go" onclick="print()">🖨 인쇄</button>
+  <small id="hint">고른 종류만 인쇄돼요. 자기소개 카드는 한 장에 2개, 이름표는 8개, 호감권은 4개가 들어가요.</small>
+</div>
+<div id="out"></div>
+<script>
+const LOGO='img/logo.png';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let cur='intro', people=[];
+const DEF={intro:10,tag:3,like:5,list:1};
+const introCard=()=>`<div class="intro">
+ <div class="ih"><img class="logo" src="${LOGO}" alt=""><h2 class="serif">나를 소개해요</h2><span>12.25 CHRISTMAS PARTY</span></div>
+ <div class="row two"><div><b>별명</b><i></i></div><div><b>나이대</b><i></i></div></div>
+ <div class="row two"><div><b>하는 일</b><i></i></div><div><b>사는 동네</b><i></i></div></div>
+ <div class="row"><b>MBTI · 성격</b><i></i></div>
+ <div class="row"><b>쉬는 날 나는</b><i></i></div>
+ <div class="row"><b>요즘 빠진 것</b><i></i></div>
+ <div class="row"><b>좋아하는 술·음식</b><i></i></div>
+ <div class="row"><b>이런 사람이 좋아요</b><i></i></div>
+ <div class="row" style="margin-top:4.5mm"><b>오늘 나는</b></div>
+ <div class="chk"><span>대화 많이 하고 싶어요</span><span>조용히 천천히 알아가고 싶어요</span><span>새 친구도 좋아요</span><span>연애 상대를 찾고 있어요</span></div>
+ <div class="foot">쓰고 싶은 칸만 적어도 괜찮아요 · 해방 혼술바</div>
+</div>`;
+const tag=nm=>`<div class="tag"><img class="lg" src="${LOGO}" alt=""><div class="top">MERRY CHRISTMAS</div><div class="hello">안녕하세요, 저는</div><div class="nm">${esc(nm)}</div><div class="ft">12.25 · 해방 크리스마스 파티</div></div>`;
+const likeCard=()=>`<div class="like"><h3>비밀 호감권 💌</h3>
+ <p>마음에 든 분의 별명을 적어 주세요 (최대 2명)<br>서로 고른 경우에만 두 분께 따로 알려 드려요</p>
+ <div class="row"><b>내 별명</b><i></i></div>
+ <div class="heart"><div class="row"><b>♥ 1</b><i></i></div><div class="row"><b>♥ 2</b><i></i></div></div>
+ <div class="row"><b>한마디</b><i></i></div>
+ <div class="foot">다 쓰면 접어서 호감권 상자에 넣어 주세요</div></div>`;
+function render(){
+  const n=+$('#n').value, o=$('#out'); let h='';
+  if(cur==='intro') for(let i=0;i<n;i++) h+=`<div class="page sec on">${introCard()}${introCard()}</div>`;
+  if(cur==='like') for(let i=0;i<n;i++) h+=`<div class="page sec on"><div class="likes">${likeCard().repeat(4)}</div></div>`;
+  if(cur==='tag'){
+    const names=people.map(p=>p.nick).filter(Boolean);
+    const total=Math.max(n*8, Math.ceil(names.length/8)*8);
+    for(let p=0;p<total/8;p++){ let t=''; for(let i=0;i<8;i++) t+=tag(names[p*8+i]||''); h+=`<div class="page sec on"><div class="tags">${t}</div></div>`; }
+  }
+  if(cur==='list'){
+    const rows=people.slice(), size=22;
+    while(rows.length<20) rows.push({});
+    for(let p=0;p*size<rows.length;p++){
+      let tr=''; rows.slice(p*size,(p+1)*size).forEach((r,i)=>{tr+=`<tr><td class="c">${p*size+i+1}</td><td>${esc(r.name)}</td><td>${esc(r.nick)}</td><td class="c">${esc((r.g||'').replace('성',''))}</td><td>${r.phone?'···'+esc(r.phone.replace(/\D/g,'').slice(-4)):''}</td><td class="c">□</td><td class="c">□</td><td class="c">□</td></tr>`;});
+      h+=`<div class="page sec on"><div class="list"><h2 class="serif"><img class="logo" src="${LOGO}" alt="">입구 명단<small>12/25(금) 18:20 입장 · 18:30 시작</small></h2>
+      <table><tr><th class="c">번호</th><th>이름</th><th>별명</th><th class="c">성별</th><th>전화 끝자리</th><th class="c">신분증</th><th class="c">입금</th><th class="c">입장</th></tr>${tr}</table></div></div>`;
+    }
+  }
+  o.innerHTML=h;
+}
+document.querySelectorAll('.bar button[data-s]').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.bar button[data-s]').forEach(x=>x.classList.remove('on'));b.classList.add('on');
+  cur=b.dataset.s; $('#n').value=String(DEF[cur]); if(![...$('#n').options].some(o=>o.value==$('#n').value)){const op=document.createElement('option');op.textContent=DEF[cur];$('#n').add(op);$('#n').value=String(DEF[cur]);}
+  render();
+});
+$('#n').onchange=render;
+$('#n').value='10'; if($('#n').value!=='10'){const op=document.createElement('option');op.textContent='10';$('#n').add(op);$('#n').value='10';}
+render();
+// 사장님 로그인돼 있으면 확정된 분 명단·별명을 채워요
+(async()=>{
+  let pin=''; try{pin=localStorage.getItem('haebang-admin')||sessionStorage.getItem('haebang-admin')||'';}catch(e){}
+  if(!pin){$('#hint').textContent+=' (관리 화면에 로그인돼 있으면 확정된 분 명단·별명이 자동으로 채워져요)';return;}
+  try{
+    const r=await fetch('https://script.google.com/macros/s/AKfycbyrQIcefiDJtGSxtOdX91RhqhoRyj1ZQqHYwEzVj9Y4fP0-rPcM2sXbJoKxSp9nI7Dp/exec',{method:'POST',body:JSON.stringify({type:'admin',pin,action:'status'})});
+    const j=await r.json(); if(!j.ok) return;
+    const seen=new Set();
+    people=(j.applicants||[]).filter(a=>a.status==='확정').filter(a=>{const k=(a.phone||'').replace(/\D/g,'');if(seen.has(k))return false;seen.add(k);return true;})
+      .sort((a,b)=>(a.g===b.g?0:a.g==='여성'?-1:1));
+    $('#hint').textContent='확정된 '+people.length+'명이 명단·이름표에 들어갔어요. 따로 받은 분은 빈칸에 손으로 써 주세요.';
+    render();
+  }catch(e){}
+})();
+</script>
+</body>
+</html>
