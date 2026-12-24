@@ -295,7 +295,7 @@ h1{font-size:30px}h2{font-size:20px;margin:40px 0 12px;padding-top:18px;border-t
 
   <section class="h-sec">
     <p class="h-k">실시간</p><h2 class="h-t">지금 지원 현황</h2>
-    <div class="h-live"><div><small>남자</small><b id="cntM">–</b><span>명</span></div><div class="f"><small>여자</small><b id="cntF">–</b><span>명</span></div></div>
+    <div class="h-live"><div><small>남자</small><b id="cntM">–</b><span>명</span></div><div class="f"><small>여자</small><b id="cntF" style="font-size:22px">선착순 모집</b></div></div>
     <p class="h-meta"><i class="h-dot"></i><span id="seatAt">불러오는 중…</span> · 최대 20명 · 남녀 같은 수로</p>
     <div class="h-jobs" id="jobsBox" hidden><p>남자 지원자는 이런 일을 해요</p><div class="h-jg" id="jgrid"></div><small>회사 이름 · 정확한 나이는 보여 주지 않아요</small></div>
   </section>
@@ -322,9 +322,8 @@ h1{font-size:30px}h2{font-size:20px;margin:40px 0 12px;padding-top:18px;border-t
     <p class="h-k">진행</p><h2 class="h-t">파티는 이렇게</h2>
     <ol class="h-flow">
       <li><time>18:20</time><b>입장 · 웰컴 칵테일</b><span>신분증 확인, 닉네임 이름표 받고 한 잔</span></li>
-      <li><time>18:30</time><b>테이블 게임</b><span>3:3 테이블, 게임으로 어색함 깨기</span></li>
+      <li><time>18:30</time><b>테이블 대화</b><span>3:3 테이블에서 편하게 인사하고 이야기해요</span></li>
       <li><time>1부</time><b>크리스마스 카드 뽑기</b><span>카드 한 장씩 뽑아 이야기해요</span></li>
-      <li><time>2부</time><b>자리 섞기 + 밸런스 게임</b><span>자리를 한 번 섞고 새 테이블에서 게임</span></li>
       <li><time>피날레</time><b>몰래 마음 표시</b><span>폰으로 최대 2명, 서로 골랐을 때만 알려 드려요</span></li>
       <li><time>20:30</time><b>마무리</b><span>칵테일 2잔 + 기본 안주 포함</span></li>
     </ol>
@@ -623,7 +622,7 @@ $('photo').addEventListener('change', async e => {
 const API_COUNT = () => fetch(API + '?action=count').then(r => r.json());
 const IC = { '공무원': '🏛️', '공기업': '🏢', '전문직': '⚖️', '영업직': '🤝', '사무직': '💼', '자영업·프리랜서': '🧑‍💻', '운동·체육': '🏋️', '서비스직': '☕', '기술·현장직': '🛠️', '기타': '✨' };
 function drawSeats(c) {
-  $('cntM').textContent = c.m; $('cntF').textContent = c.f;
+  $('cntM').textContent = c.m;
   const m = {}; (c.profM || []).filter(x => x && x.j).forEach(x => m[x.j] = (m[x.j] || 0) + 1);
   const rows = Object.keys(m).map(k => ({ k, n: m[k] })).sort((a, b) => (a.k === '기타') - (b.k === '기타') || b.n - a.n).slice(0, 6);
   const g = $('jgrid'); g.textContent = '';
@@ -631,7 +630,7 @@ function drawSeats(c) {
     i.textContent = IC[r.k] || '✨'; b.textContent = r.k; s.textContent = r.n + '명'; d.append(i, b, s); g.appendChild(d); });
   $('jobsBox').hidden = !rows.length;
   const t = new Date(); $('seatAt').textContent = t.getHours() + ':' + String(t.getMinutes()).padStart(2, '0') + ' 기준';
-  $('stickyTxt').textContent = '지금 남 ' + c.m + ' · 여 ' + c.f + '명 지원';
+  $('stickyTxt').textContent = '여성분 선착순 · 무료 참가';
 }
 function fullHint() { const h = $('fullHint'); if (h) h.hidden = true; if ($('friend')) $('friend').value = ''; }
 function loadSeats() { API_COUNT().then(j => { if (j && j.ok) drawSeats(j); else throw 0; }).catch(() => { $('seatAt').textContent = '잠시 후 다시 불러올게요'; }); }
